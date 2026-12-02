@@ -262,7 +262,7 @@ $('nav').onclick=e=>{const v=e.target.dataset.v;if(v)go(v)};
 const VIEWS={home:vHome,sum:vSum,att:vAtt,disc:vDisc,rep:vRep,act:vAct,asm:vAsm,ch:vCH,tr:vTr,ld:vLd,tst:vTst,sp:vSp,lit:vLit,upd:vUpd,tt:vTT,stu:vStu,adm:vAdm};
 const REFS={home:rHome,sum:rSum,att:rAtt,disc:rDisc,rep:rRep,act:rAct,asm:rAsm,ch:rCH,tr:rTr,ld:rLd,tst:rTst,sp:rSp,lit:rLit,upd:rUpd,tt:rTT,stu:rStu,adm:rAdm};
 function go(v){view=v;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));(VIEWS[v]||vHome)();(REFS[v]||rHome)()}
-function refresh(){if(!me)||(REFS[view])&&(REFS[view])()}
+function refresh(){if(!me)return;if(REFS[view])REFS[view]()}
 const M=h=>{$('main').innerHTML=h};
 const sumS=o=>{const v=Object.values(o||{});return v.includes('N')?'N':v.includes('S')?'S':'A'};
 const houseOf=s=>s.house||((s.ord||0)%2===0?'wisdom':'courage');
