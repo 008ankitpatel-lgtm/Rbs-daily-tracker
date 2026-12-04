@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e8730c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>RBS Daily Tracker</title>
+<style>
+:root{--bg:#fffaf3;--card:#fff;--tx:#1d1d1d;--mut:#666;--br:#e6dccb;--ac:#e8730c;--ac2:#fff1e2;--ok:#2e7d32;--bad:#c0392b;--warn:#d97706;--info:#1d4ed8}
+@media (prefers-color-scheme:dark){:root{--bg:#181512;--card:#242019;--tx:#f2ece3;--mut:#a89f92;--br:#3a342a;--ac:#f08a2c;--ac2:#33281b}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.wrap{max-width:980px;margin:0 auto;padding:10px;padding-top:max(10px,env(safe-area-inset-top,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+header{display:flex;gap:12px;align-items:center;padding:6px 0 10px;border-bottom:2px solid var(--ac)}
+header svg{width:64px;height:64px;flex:none}h1{font-size:25px;font-weight:800;margin:0;line-height:1.1}
+.sub{color:var(--mut);font-size:13px}.card{background:var(--card);border:1px solid var(--br);border-radius:12px;padding:12px;margin:10px 0}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:8px 0;-webkit-overflow-scrolling:touch}
+.nav button,.chip{flex:none;min-height:42px;border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:22px;padding:0 13px;font-size:13.5px;cursor:pointer}
+.nav button.on,.chip.on{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+select,input,textarea{width:100%;min-height:44px;padding:9px 10px;border:1px solid var(--br);border-radius:8px;background:var(--bg);color:var(--tx);font-family:inherit;font-size:15.5px;-webkit-appearance:none;appearance:none}
+select{padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 11px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+input[type=checkbox]{-webkit-appearance:checkbox;appearance:auto;width:22px;height:22px;min-height:22px;flex:none;accent-color:var(--ac)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}.go{width:100%;min-height:46px;margin-top:10px;border:0;border-radius:10px;background:var(--ac);color:#fff;font-weight:700;font-size:15.5px;cursor:pointer}
+.go.sec{background:var(--card);color:var(--tx);border:1px solid var(--br)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}.stat{background:var(--ac2);border-radius:10px;padding:9px 8px;text-align:center}.stat b{display:block;font-size:21px;color:var(--ac)}.stat span{font-size:12px;color:var(--mut)}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;border-top:1px solid var(--br);font-size:15px;color:var(--tx);margin:0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:7px 5px;border-bottom:1px solid var(--br);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600;font-size:12px}
+.wrapx{overflow-x:auto}details{background:var(--card);border:1px solid var(--br);border-radius:10px;margin:8px 0;padding:0 10px}summary{min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;cursor:pointer}
+.pb{height:8px;background:var(--br);border-radius:4px;overflow:hidden}.pb i{display:block;height:100%;background:var(--ac)}
+.item{border-left:4px solid var(--ac);padding:9px 11px;margin:8px 0;background:var(--card);border:1px solid var(--br);border-left-width:4px;border-radius:0 10px 10px 0}
+.meta{font-size:12px;color:var(--mut);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.opt{display:flex;gap:6px;margin:4px 0}.opt button{flex:1;min-height:40px;border:1px solid var(--br);background:var(--bg);color:var(--tx);border-radius:8px;font-size:12px;padding:2px}
+.opt button.S.on{background:var(--ok);color:#fff;border-color:var(--ok)}.opt button.N.on{background:var(--bad);color:#fff;border-color:var(--bad)}.opt button.A.on{background:var(--mut);color:#fff}
+.sl{display:flex;flex-wrap:wrap;gap:6px}.sl button{min-height:44px;border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:10px;padding:4px 10px;font-size:14px;text-align:left}.sl button.done{border-color:var(--ok)}.sl button.sel{background:var(--ac2);border-color:var(--ac)}
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11.5px;font-weight:600;background:var(--ac2);color:var(--ac)}
+.badge.ok{background:#e8f5e9;color:var(--ok)}.badge.bad{background:#fdecea;color:var(--bad)}.badge.wisdom{background:#e3f2fd;color:#1565c0}.badge.courage{background:#fff3e0;color:#e65100}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+#sync{font-size:12px;font-weight:700;padding:3px 8px;border-radius:12px;background:var(--ac2)}
+#toast{position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9;display:flex;flex-direction:column;gap:6px;pointer-events:none}#toast div{background:#222;color:#fff;border-radius:10px;padding:10px 14px;font-size:14px}#toast .err{background:var(--bad)}
+.priv{background:var(--ac2);border-radius:8px;padding:7px 9px;font-size:12.5px;color:var(--mut);margin:6px 0}
+.stu-av{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--ac2);border:1px solid var(--br);flex:none;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--ac);cursor:pointer}
+.stu-av-lg{width:54px;height:54px;font-size:18px}
+.photo-btn{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 10px;border-radius:16px;border:1px solid var(--ac);background:var(--ac2);color:var(--ac);font-size:12px;font-weight:600;cursor:pointer;margin:0}
+.photo-btn input{display:none}
+.photo-del{min-height:30px;padding:0 8px;border-radius:16px;border:1px solid var(--br);background:var(--card);color:var(--bad);font-size:11.5px;cursor:pointer}
+@media print{header,.nav,.noprint,#toast{display:none!important}body{background:#fff;color:#000}.card{border:1px solid #ccc;break-inside:avoid}}
+</style></head><body><div class="wrap">
+<div id="setup" class="card" hidden><h2>Firebase setup needed / फ़ायरबेस सेटअप ज़रूरी</h2><p>Replace <b>firebaseConfig</b> values first.</p></div>
+<div id="login" class="card" hidden style="text-align:center;margin-top:40px"><h1 style="font-size:26px">RBS CONVENT SCHOOL</h1><div class="sub">Pithanpur (Badi-Bareli) · Session 2026-27</div><p>Sign in with your school Google account<br>अपने स्कूल के Google अकाउंट से साइन इन करें</p><button class="go" id="signin">Sign in with Google / Google से साइन इन</button><div id="lerr" class="sub" style="color:var(--bad);margin-top:10px"></div></div>
+<div id="app" hidden>
+<header><svg viewBox="0 0 720 720" aria-label="RBS Convent School logo"><defs><path id="pt" d="M74 360A286 286 0 0 1 646 360"/><path id="pb" d="M26 360A334 334 0 0 0 694 360"/><path id="pr" d="M205 400Q360 440 515 400"/><clipPath id="sh"><path d="M222 178H498V380Q498 450 360 512Q222 450 222 380Z"/></clipPath></defs><circle cx="360" cy="360" r="352" fill="#0D0D0D"/><circle cx="360" cy="360" r="268" fill="#fff"/><circle cx="360" cy="360" r="264" fill="#F58220"/><g fill="#fff" font-family="'Arial Narrow','Liberation Sans Narrow',Arial,sans-serif" font-weight="700" font-size="68"><text text-anchor="middle"><textPath href="#pt" startOffset="50%" textLength="780" lengthAdjust="spacingAndGlyphs">R.B.S. CONVENT SCHOOL</textPath></text><text text-anchor="middle"><textPath href="#pb" startOffset="24%" textLength="390" lengthAdjust="spacingAndGlyphs">PITHANPUR</textPath></text><text text-anchor="middle"><textPath href="#pb" startOffset="76%" textLength="420" lengthAdjust="spacingAndGlyphs">BADI-BARELI</textPath></text></g><circle cx="50" cy="360" r="11" fill="#E30613" stroke="#fff" stroke-width="2.5"/><circle cx="670" cy="360" r="11" fill="#E30613" stroke="#fff" stroke-width="2.5"/><circle cx="360" cy="672" r="11" fill="#fff"/><g clip-path="url(#sh)"><rect x="222" y="178" width="138" height="137" fill="#1E8A3C"/><rect x="360" y="178" width="138" height="137" fill="#E30613"/><rect x="222" y="315" width="138" height="200" fill="#FFC20E"/><rect x="360" y="315" width="138" height="200" fill="#0D0D0D"/></g><path d="M222 178H498V380Q498 450 360 512Q222 450 222 380Z" fill="none" stroke="#fff" stroke-width="6"/><g font-family="Georgia,'Times New Roman',serif" fill="#fff"><text x="300" y="274" font-size="100" text-anchor="middle" font-weight="700" fill="#1E8A3C" stroke="#fff" stroke-width="3" paint-order="stroke">R</text><text x="352" y="350" font-size="78" text-anchor="middle" font-style="italic" font-weight="700">B</text><text x="418" y="400" font-size="100" text-anchor="middle" font-weight="700" fill="#0D0D0D" stroke="#fff" stroke-width="3" paint-order="stroke">S</text></g><path d="M178 455Q360 505 542 455" fill="none" stroke="#4A0D14" stroke-width="60"/><g fill="#fff" font-size="26" text-anchor="middle"><text x="262" y="482">&#9733;</text><text x="311" y="487">&#9733;</text><text x="360" y="489">&#9733;</text><text x="409" y="487">&#9733;</text><text x="458" y="482">&#9733;</text></g><path d="M225 388L158 396L184 420L158 444L225 436Z" fill="#8B0A1A"/><path d="M495 388L562 396L536 420L562 444L495 436Z" fill="#8B0A1A"/><path d="M205 400Q360 440 515 400" fill="none" stroke="#D7122A" stroke-width="45"/><text font-family="Arial,sans-serif" font-weight="700" font-size="28" fill="#fff" text-anchor="middle" dy="9"><textPath href="#pr" startOffset="50%">Learning For Life</textPath></text></svg><div style="flex:1"><h1>RBS CONVENT SCHOOL</h1><div class="sub">Pithanpur (Badi-Bareli) · Session 2026-27 · 9630052101, 7974140849</div><div style="margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="sync">…</span><span class="sub" id="who"></span><button class="chip" id="out" style="min-height:30px;font-size:12px">Sign out / साइन आउट</button></div></div></header>
+<nav class="nav" id="nav"></nav>
+<main id="main"></main></div></div><div id="toast"></div>
+<script>
+const S={"Nursery":"Suryansh Rajput,Teekesh Rajak,Lakshya Adivasi,Naitik Dhanak,Anushree Ahirwar,Vinayak Lodhi,Sadhna Dhanak,Yogesh Dhanak,Tanu Sharma,Vedansh Rajak,Kartik Lodhi,Shiv Thakur,Harshita Kahar,Tina Kushwah,Srishti Dhanak,Yogesh Dhanak,Sreenidhi Vishwakarma,Harikesh Kushwaha,Lakshya Shilpi,Lakshya Rajput,Manya Rajput,Virat Pratap Singh Thakur,Shivayu Meena,Aarab Meena,Pari Ahirwar,Hinal Rajak,Shivansh Lodhi,Varun Dhanak,Kanak Kahar,Aryan Dhanak,Gaurav Singh,Gauri Shilpi,Devika Lodhi",
+"LKG":"Kartik Dhanak,Saksham Rajput,Himanshi Lodhi,Ayansh Parihar,Samrat Dhanak,Ananya Thakur,Riyansh Pal,Kartik Dhanak,Yogesh Rajput,Priyansh Lodhi,Yug Lodhi,Himanshu Lodhi,Radhika Lodhi,Krashika Vishwakarma,Rajveer Dhanak,Purvi Sarathe,Hanshika Kushwaha,Riya Meena,Jaishri Thakur,Ayshree Chauhan,Gouravi Rajput,Aanshik Thakur,Ansh Kushwaha,Yash Kushwaha,Rudrika Rajput,Kartik Dhanak,Rupali Kahar,Chitranshi Shilpi,Aishwarya Shilpi,Bharat Singh Rajput",
+"UKG":"Kartik Dhanak,Mayra Meena,Chitransh Meena,Prabhas Dhanak,Krishnakant Yadav,Krishna Dhakad,Mudit Lodhi,Yashraj Kahar,Umashankar Kahar,Mejia Meena,Prince Meena,Bhumika Rajput,Ritu Dhanak,Gunjan Thakur,Shivkumar Dhanak,Pragati Dhanak,Aarbi Lodhi,Krish Kushwaha,Radhika Kushwaha,Vans Lodhi,Nikita Ahirwar,Devansh Rajak,Utkrist Ahirwar,Ruchika Shilpi,Kritika Shilpi,Vanshika Dhakad,Harsh Kahar,Suvanya Rajak,Aradhana Rajak",
+"1":"Rishi Lodhi,Khemchand Patel,Nikhil Ahirwar,Vedansh Meena,Shivansh Lodhi,Parv Rajput,Hariprasad Rajput,Lavkumar Kushwaha,Krishna Adivasi,Aarab Vishwakarma,Shivansh Kahar,Raj Rajput,Khushi Ahirwar,Rishika Rajput,Garima Rajput,Rishabh Thakur,Shivay Rajput,Ghanistha Sharma,Kartik Ahirwar,Dharmraj Adivasi,Shivika Meena,Nirmala Kahar,Niharika Lodhi,Divyansh Kahar,Krishna Rajak,Divya Lodhi,Gagan Sarathe,Naman Shilpi,Jitendra Lodhi,Sakshi Kahar",
+"2":"Sejal Parihar,Bhuvaneshwari Rajput,Paridhi Rajput,Shivansh Lodhi,Namrata Lodhi,Satyam Rajput,Ayush Dhanak,Arjun Dhanak,Shivangi Lodhi,Pawan Meena,Mayur Shilpi,Priyansh Meena,Samarth Thakur,Vedansh Rajput,Ranbir Thakur,Naman Vishwakarma,Ishu Lodhi,Piyush Rajput,Vaishnavi Lodhi,Yashwant Ahirwar,Kartik Thakur,Radhika Shilpi,Raman Shilpi,Devika Shilpi,Saksham Rajput,Rishi Dhanak,Govind Rajput,Pari Rajput,Shourya Ahirwar,Ansh Mehra,Jay Dhakad",
+"3":"Avant Vishwakarma,Aditya Lodhi,Shourya Meena,Devansh Thakur,Tanushree Lodhi,Shivanya Lodhi,Jaishiv Rajput,Saurabh Thakur,Sanskar Lodhi,Adarsh Dhanak,Pallavi Kushwaha,Anushka Kahar,Meghna Rajak,Radha Dhanak,Purvi Chaudhary,Anshul Rajak,Priyanka Kushwaha,Shivangi Kushwaha,Ruchi Lodhi,Shishat Dhanak,Shiv Mehra,Shlok Dhanak",
+"4":"Mayank Shilpi,Yogesh Thakur,Paridhi Vishwakarma,Sarita Kushwaha,Hardika Lodhi,Naman Rajput,Kavya Lodhi,Suhana Thakur,Ved Vishwakarma,Himanshu Lodhi,Anuj Thakur,Deepak Dhanak,Khushbu Dhanak,Kanak Vishwakarma,Durgesh Rajak,Shubh Sarathe",
+"5":"Tanu Lodhi,Ansh Dhanak,Rudra Thakur,Ruhi Thakur,Pushpendra Thakur,Kapil Thakur,Pariniti Chauhan,Kartik Meena,Pooja Rajput,Amit Rajput,Anshika Meena,Kartik Patel,Shourya Kushwaha,Ritik Adivasi,Anant Vishwakarma,Aaradhya Rajput,Tanu Kushwaha,Aarti Thakur,Mayank Kushwaha,Shivanya Thakur,Mohini Ahirwar,Tarun Dhanak,Insika Shilpi,Abhijeet Shilpi,Bhupendra Dhanak,Aastha Sarathe",
+"6":"Kartik Patel,Karn Thakur,Avani Lodhi,Anil Lodhi,Garima Rajput,Bhumi Thakur,Namami Kushwaha,Sakshi Shilpi,Archana Dhanak,Aradhana Mehra,Rudra Pratap Singh Thakur",
+"7":"Saraswati Dhanak,Laxminarayan Shilpi,Ambika Shilpi,Shweta Thakur,Raunak Lodhi,Rishi Dhakad,Dev Rajput,Shubham Kahar,Ayush Vishwakarma,Dev Vishwakarma,Sneha Kahar,Aniket Lodhi,Pawan Dhanak",
+"8":"Ritika Shilpi,Soumya Chauhan,Palak Vishwakarma (Samnapur Kachi),Palak Vishwakarma (Bans Pipariya),Kapil Lodhi,Abhiraj Thakur,Archana Lodhi,Rajveer Thakur,Krishna Kumar Dhanak,Prachi Thakur,Mehak Kushwaha,Manvika Thakur,Devansh Meena,Bharati Meena,Rajkumar Meena,Suraj Thakur,Ayush Meena,Nitin Shilpi"};
+for(const k in S)S[k]=S[k].split(",");
+const CL=Object.keys(S);
+const VN={"A": "Colony", "B": "Chargaon", "C": "Utiyan", "D": "Mokalwada", "E": "Ghurela", "F": "Salaiya", "G": "Pithanpur", "H": "Bans Pipariya", "I": "Samanapur Jagir", "J": "Berkhedi", "K": "Samanapur Kachi", "L": "Palkashri", "M": "Mankapur", "N": "Jatanpur", "O": "Mehragaon", "P": "Utiya", "Q": "Samnapur Kachi"};
+const VS={"Nursery": "ABCCBDCADADEFFGHBFGIIEBGIBDGBBIGJ", "LKG": "-BDIGEBBIDDDDBBBKBLCIMKKIBBGGI", "UKG": "NGGCJJDCCGBIHLCCDFFJCBIGGJBBB", "1": "DJCBDCIKCBGIIIIEIDICB-DFFJBGDB", "2": "IICDDICCDGGGMIMHJIDIEGGGCCIIIHJ", "3": "BDCLDDIEDGKFBHIBKKDHHC", "4": "GLKKJIDMKD-OOHBB", "5": "JCEEEECCIIGJKBBIKEKMICGGHB", "6": "HLDDCLKGHHM", "7": "HGGEDJIPKKFD-", "8": "GPQHDMDHODKHGGGMGG"};
+const sn=(c,i)=>{const n=S[c][i].replace(/\s*\(.*\)$/,'');const v=VN[(VS[c]||'')[i]];return v&&!n.toLowerCase().includes(v.toLowerCase())?n+' ('+v+')':n};
+const W={pp:['Pre-Primary (Nursery–UKG)',['Nursery','LKG','UKG']],pr:['Primary (Class 1–5)',['1','2','3','4','5']],md:['Middle (Class 5–8)',['5','6','7','8']]};
+const AD={pp:`Gross Motor:Animal Walk Parade;Ribbon & Scarf Dance;Tape Line Walk;Beanbag Toss;Hopscotch Number Grid~LU;Tunnel Crawl & Hurdles
+Fine Motor:Playdough Pinch & Roll;Jumbo Bead Stringing;Clothespin Colour Clip;Paper Tearing & Pasting~NL;Safety Scissor Cutting~LU;Lacing Card Shapes~LU
+Cognitive & Thinking:Shape & Colour Sorter;What Is Missing? Tray;Pattern Builders (ABAB)~LU;Jigsaw Puzzles;Odd One Out~LU;Story Sequence Cards~LU
+Creative Expression & Art:Finger & Palm Print Animals;Crayon Scribble & Rainbow;Vegetable Block Printing;Magic Crayon Resist~LU;Directed Shape Drawing~LU;Leaf & Petal Collage
+Language & Literacy:Action Rhymes & Fingerplays;Picture Talk Basket;Sandpaper Letter Tracing;Phonics Sound Treasure Hunt~LU;CVC Word Blending Wheels~U;Show & Tell Circle~LU
+Social & Moral Values:Magic Words Puppet Play;Toy Shelf Tidy-Up Song;Watering & Leaf Dusting;Sharing & Caring Circle;Green & Blue Dustbin Sort;Buddy Reading Pairs
+Life Skills & Leadership:Self-Introduction Microphone;Dressing Frame & Bag Packing;Line Leader & Table Monitor~LU;Road Safety & Traffic Lights;Good Touch, Bad Touch Talk;Morning Assembly Thought~LU;First Aid Box Explorer~LU
+Technology & Science:Mystery Feely Bag;Bubble Shapes & Light;Sink or Float Tub;Magnet Discovery Tray~LU;Moong Sprout Jar;Parts of a Computer~LU
+Environment & Nature:Barefoot Grass & Sensory Walk;Tree Bark & Leaf Rubbing;Clay Bird Feeder & Water Bowl;Plant a Seed;Weather Chart~LU;Garden Spotting Walk
+Performing Arts & Music:Freeze Dance & Tempo Claps;DIY Shaker & Rhythm Band;Animal & Emotion Mime;Simple Group Dance;Clap the Name~LU;Rhyme of the Day
+Health, Hygiene & Nutrition:6-Step Handwash Song;Giant Teeth Brushing Model;Rainbow Fruit & Veggie Day;Clean Nails & Hair Check;Cough & Sneeze Manners;Drink Water Habit
+Emotional Intelligence:Feelings Mirror & Face Cards;Flower & Candle Breathing;Calm-Down Glitter Jar;Feelings Weather Check-in;Calm Corner;Thank You Circle~LU
+Pre-Math & Number Readiness:Counting Objects 1-10;Number & Dot Card Match~LU;Big-Small, Long-Short, Heavy-Light;Shapes Around Us;Sand Tray Number Writing;Easy Addition with Counters~U
+Spoken English & Vocabulary:Greeting Circle;Flashcard Naming Game;Teacher Says;Ball Pass: My Name Is…~LU;Head, Shoulders, Knees & Toes;Question & Answer Corner~U
+Storytelling & Role Play:Big Book Story Time;Puppet Story Show;Role Play Corner;Retell with 3 Pictures~U;Story Stick Passing~U
+Festivals, Culture & Surroundings:Festival Craft;My Family Chart~LU;Community Helpers;Our Flag & National Symbols~LU
+Sensory & Free Play:Water Pouring & Scooping;Sand Play;Rice or Dal Treasure Tub~NL;Block Building;Free Play Time`,
+pr:`Gross Motor:Skipping Rope Rhythms;Dribble & Pass Circuit;Obstacle Relay Challenge;Traditional Kho-Kho Drills~345;Surya Namaskar & Asanas;Soft Ball Chest Pass~345;Inter-House Mini Athletics~345;Lead-Up Team Games~345
+Fine Motor:Basic Origami Folding;Tweezer Seed Sorting~12;Paper Weaving Mats~123;Clay Relief & Pottery;Calligraphy & Neat Writing~2345;Running Stitch Bookmark~345;Paper Quilling Coils~345;Compass Geometry Designs~45
+Cognitive & Thinking:Tangram Silhouette Challenge;4×4 Sudoku~2345;20 Questions Mystery Box;Number Pyramid & Magic Square~345;Chess Basics & Puzzles~345;Cipher & Secret Code Breaker~345;Logic Grid Deduction~45;Bridge Engineering Challenge~345
+Creative Expression & Art:Primary to Secondary Colour Wheel;Paper Plate Character Masks;Blow-Painting Trees~12;Recycled Box Diorama~345;Indian Folk Art: Warli & Gond~345;Still-Life Fruit Shading~45;Mandala Symmetry Design~345;Four-Panel Comic Strip~45
+Language & Literacy:Sight Word Bingo~12;Picture-Prompt Sentences~123;Story Chain Round-Robin;Grammar Charades~345;Dictionary Speed Hunt~345;Book Review & Character Card~345;Classroom Wall Newspaper~45;Acrostic & Rhyming Poetry~345
+Social & Moral Values:Herb & Marigold Bed Care;Classroom Cleanliness Brigade;Cooperative Group Study Pods~345;Gratitude & Helper Thank-You;Kitchen Garden & Composting~345;Peer Tutoring Study Circle~45;Swachh Campus Audit & Drive~45;Moral Dilemma Role-Play~345
+Life Skills & Leadership:One-Minute Elocution;Minor Scrape & Nosebleed Care~345;Mock Market & Money Sense~345;Class Committee Leadership~345;Extempore Speaking & News Desk~45;First Aid Bandaging Workshop~45;Debate & Anchoring~45;Junior Fire Drill Marshal~345
+Technology & Science:Shadow Length Sundial~345;Digital Paint & Keyboard Keys;Water Cycle in a Zip Bag;Solubility Kitchen Lab~345;Simple Torch Circuit~45;Word Processor Formatting~45;DIY Periscope & Water Filter~45;Block Coding & Cyber Safety~345
+Environment & Nature:Campus Tree Adoption;Weather & Cloud Watch Log;Water Audit & Drip Calculator~345;Best-Out-of-Waste Eco Exhibition;Seed Germination Diary~123;Birds of Our Campus Count~345
+Performing Arts & Music:Sargam Vocal Pitch Ladder~345;Panchatantra Puppet Theatre;Regional Folk Dance & Beats~345;One-Act Historical & Social Skit~45;Group Song & Patriotic Songs;Rhythm Circle~123
+Health, Hygiene & Nutrition:Healthy vs. Junk Food Sort;Personal Grooming Checklist;Balanced Thali & Food Groups~345;Nutrition Label Detective~45;Healthy Habits Tracker~345;Bag Weight & Sitting Posture Check
+Emotional Intelligence:Daily Mood Check-In Board;Compliment Web Yarn Circle;I-Statement Conflict Solver~345;Mindful Listening & Gratitude Journal~345;Breathing Buddies~12;Kindness Jar Challenge
+Maths Fun & Number Skills:Times-Table Chain Game~2345;Maths Bingo~123;Clock Reading Race~123;Measure It!;Fractions with Paper Folding~345;Class Survey & Bar Graph~345
+Spoken English & Communication:Five-Line Talk~12;Ask Three Questions~123;Word of the Day Wall;Everyday Role-Play Conversations;Tongue Twister Time;Picture Description~345
+Reading & Library Club:Silent Reading Time;Reading Passport;Make Your Own Mini Book~123;Book Talk Corner~345;Read-Aloud Buddies~45;Library Treasure Hunt~345
+Culture, History & Citizenship:Festival Calendar & Craft;Our Village Map~123;Know Our India Map Puzzle~345;Community Helper Interview~345;Freedom Fighters Role-Play~345;My Rights & Duties Charter~45
+Safety & Awareness:Road Safety Signs Walk~123;Good Touch, Bad Touch Talk;Fire & Earthquake Drill;Emergency Numbers & Stranger Safety;Be Safe Online~345;Say No to Bullying Pledge`,
+md:`Gross Motor:Relay Race*;Kho-Kho*;Kabaddi*;Lemon and Spoon Race*;Sack Race*;Three-Legged Race*;Skipping Rope*;Frog Jump Race;Musical Chairs;Statue Game;Yoga Asanas;Obstacle Course*;Hopscotch;Folk Dance*;Balance Walk;Team Tug of War*
+Fine Motor:Paper Craft;Bead Threading;Handwriting Competition*;Calligraphy*;Paper Cutting Art;Paper Quilling;Knot Tying;Button Sewing;Sorting Seeds;Mandala Colouring;Ice-Cream Stick Building*;Finger Painting;Dot Joining;String Art;Mehndi Design on Paper*
+Cognitive Thinking:Riddles;Mental Maths Race*;Memory Game;Quiz Time*;Puzzle Solving;Odd One Out;Number Patterns;Logic Stories;Chess*;Tangram;Jigsaw Puzzle;Crossword;Word Search;Treasure Hunt with Clues*;Spot the Difference;Vedic Maths Tricks;Brain Teasers;Estimation Game;Missing Number Puzzle;Mind Map Making;Rapid Fire Round*;Sequence Order
+Creative:Drawing Competition*;Poem Writing*;Best Out of Waste*;Clay Modelling*;Rangoli Making*;Mono Acting*;Poster Making*;Collage Making;Fancy Dress*;Puppet Show;Singing Competition*;Antakshari*;Fashion from Waste;Cartoon Drawing;Mask Making;Leaf Printing;Mime Show*;Diya Decoration;Waste Musical Instruments;Theme Painting*
+Language & Literacy:Story Writing*;Group Discussion*;Elocution*;Recitation*;Essay Writing*;Letter Writing;Diary Writing;Slogan Writing*;Book Reading Club;Library Hour;Proverb Game;Idiom Match;Book Review;Class Newspaper;Doha Recitation*;Word Wall
+Social & Values:Clean Class Drive*;Plant a Sapling;Helping Hands;Thank You Cards;Buddy System;Festival Celebration;Kindness Chain;School Garden Care;Kitchen Garden;Clean Village Rally;Group Story Telling*;Old Clothes and Books Drive;Good Habits Chart;Honesty Box Challenge;Moral Story Circle;Morning Assembly Duty;Save Water Rally;Street Play*;Gratitude Wall;Interview an Elder;Recycle Drive
+Life Skills:Time Table Making;Budget Game;First Aid Basics*;Road Safety Drill;Kitchen Basics;Public Speaking Practice*;Class Leader of the Day;House Captain Duty*;Fire Safety Drill;Handwashing Demo;Pocket Money Diary;Shop Keeping Game*;Map Reading;Emergency Numbers Practice;Goal Setting Chart;Conflict Solving Role Play;Cyber Safety Talk;Decision Making Game;Mock Parliament*
+Tech & Science:Volcano Eruption Model*;Sink and Float Test;Magnet Hunt;Balloon Rocket*;Paper Aeroplane Contest*;Water Cycle in a Bag;Plant Growth Experiment;Rain Gauge Making;Simple Electric Circuit*;Solar System Model*;Water Filter Making*;Static Electricity Tricks;Human Robot Coding Game*;Science Exhibition*;Weather Chart`};
+const P={};
+const MD=[{"n":["Gross Motor Activities","शारीरिक गतिविधियाँ"],"i":[{"n":["Relay Race","रिले दौड़"],"h":["Run in teams and pass the baton smoothly. Classes 6–8 add zig-zag and backward- running legs.","टीम में दौड़ते हुए डंडा सही ढंग से अगले साथी को देते हैं। कक्षा 6–8 में टेढ़े-मेढ़े और उल्टे दौड़ने के चरण जोड़ें।"],"m":"Batons, cones, whistle","c":"5678","s":1},{"n":["Kho-Kho","खो-खो"],"h":["Play full kho-kho in two teams; learn chasers' turns, poles and sitting positions.","दो टीमों में पूरा खो-खो खेलते हैं; पीछा करने वालों की बारी, खंभे और बैठने की स्थिति सीखते हैं।"],"m":"Marked court, poles","c":"5678","s":1},{"n":["Kabaddi","कबड्डी"],"h":["Raid saying 'kabaddi-kabaddi' in one breath, touch a defender and return; learn points and revival.","एक साँस में 'कबड्डी-कबड्डी' बोलते हुए विरोधी को छूकर लौटते हैं; अंक और पुनर्जीवन के नियम सीखते हैं।"],"m":"Soft ground or mat, whistle","c":"5678","s":1},{"n":["Skipping Rope Challenge","रस्सी कूद चुनौती"],"h":["Count jumps in one minute. Higher classes try crossovers and double-unders.","एक मिनट में कूद गिनते हैं। बड़ी कक्षाएँ क्रॉसओवर और डबल-अंडर आज़माती हैं।"],"m":"Skipping ropes, stopwatch","c":"5678","s":1},{"n":["Obstacle Course","बाधा दौड़"],"h":["Run, jump and crawl through rings, cones and a low bench in the fastest safe time.","रिंग, कोन और नीची बेंच के बीच से दौड़ते, कूदते और रेंगते हुए सुरक्षित रूप से सबसे कम समय में रास्ता पार करते हैं।"],"m":"Rings, cones, low bench","c":"5678","s":1},{"n":["Team Tug of War","रस्साकशी"],"h":["Two teams pull a rope; learn grip, stance and teamwork.","दो टीमें रस्सी खींचती हैं; पकड़, खड़े होने का ढंग और टीम भावना सीखते हैं।"],"m":"Thick rope, flag","c":"5678","s":1},{"n":["Surya Namaskar & Yoga","सूर्य नमस्कार और योग"],"h":["Do the 12-step Surya Namaskar and asanas such as tadasana, vrikshasana and bhujangasana with slow breathing.","सूर्य नमस्कार के 12 चरण तथा ताड़ासन, वृक्षासन और भुजंगासन धीमी साँस के साथ करते हैं।"],"m":"Yoga mats, posture chart","c":"5678","s":0},{"n":["Mini Athletics Meet","मिनी एथलेटिक्स"],"h":["100 m dash, long jump, soft-ball throw and shuttle run; measure time and distance.","100 मीटर दौड़, लंबी कूद, नरम गेंद फेंक और शटल रन; समय और दूरी नापते हैं।"],"m":"Stopwatch, tape, flags","c":"678","s":1},{"n":["Fitness Circuit Leader","फिटनेस सर्किट संचालक"],"h":["Lead the warm-up and a 5-station circuit: squats, jumping jacks, planks, skips and sit-ups.","वार्म-अप और 5 स्टेशन की सर्किट (उठक-बैठक, जंपिंग जैक, प्लैंक, स्किप, सिट-अप) का संचालन करते हैं।"],"m":"Stopwatch, floor markers","c":"78","s":0}]},{"n":["Fine Motor Activities","उँगलियों की गतिविधियाँ"],"i":[{"n":["Paper Craft & Origami","कागज़ की कला और ओरिगामी"],"h":["Fold boats, birds and flowers. Higher classes fold modular stars and gift boxes.","नाव, पक्षी और फूल मोड़ते हैं। बड़ी कक्षाएँ मॉड्यूलर तारे और उपहार के डिब्बे बनाती हैं।"],"m":"Origami paper, scissors","c":"5678","s":0},{"n":["Handwriting Competition","सुलेख प्रतियोगिता"],"h":["Write a neat paragraph in English and Hindi with even slant, spacing and size.","अंग्रेज़ी और हिंदी में एक-सी तिरछाई, दूरी और आकार के साथ साफ़ अनुच्छेद लिखते हैं।"],"m":"Ruled notebooks, pens","c":"5678","s":1},{"n":["Calligraphy","सुंदर लेखन कला"],"h":["Write decorative letters with sketch or brush pens. Classes 7–8 try italic and Devanagari styles.","स्केच या ब्रश पेन से सजावटी अक्षर लिखते हैं। कक्षा 7–8 इटैलिक और देवनागरी शैली आज़माती हैं।"],"m":"Sketch pens, sheets","c":"5678","s":1},{"n":["Paper Quilling","पेपर क्विलिंग"],"h":["Roll thin strips into coils and petals; make a greeting card or nameplate.","कागज़ की पतली पट्टियाँ लपेटकर कुंडली और पंखुड़ियाँ बनाते हैं; ग्रीटिंग कार्ड या नेमप्लेट सजाते हैं।"],"m":"Quilling strips, glue","c":"5678","s":1},{"n":["Mehndi & Rangoli Design on Paper","कागज़ पर मेहंदी और रंगोली डिज़ाइन"],"h":["Draw symmetrical mehndi or rangoli designs with fine pens and dots.","बारीक पेन और बिंदुओं से समरूप मेहंदी या रंगोली के डिज़ाइन बनाते हैं।"],"m":"Paper, fine pens","c":"5678","s":1},{"n":["Stitching & Button Sewing","सिलाई और बटन टाँकना"],"h":["Sew buttons and running stitch; make a small cloth bookmark or pouch.","बटन टाँकते हैं और सीधी सिलाई करते हैं; कपड़े का छोटा बुकमार्क या पाउच बनाते हैं।"],"m":"Needles, thread, cloth, buttons","c":"5678","s":0},{"n":["Ice-Cream Stick Building","आइसक्रीम स्टिक से निर्माण"],"h":["Build a house, bridge or pen stand. Classes 7–8 first draw a plan.","घर, पुल या पेन स्टैंड बनाते हैं। कक्षा 7–8 पहले योजना का चित्र बनाती हैं।"],"m":"Sticks, gum, scissors","c":"5678","s":1},{"n":["Compass & Geometric Patterns","कंपास और ज्यामितीय पैटर्न"],"h":["Draw circles, rosettes and star patterns with compass and ruler, then colour them.","कंपास और स्केल से वृत्त, रोज़ेट और तारे के पैटर्न बनाकर रंग भरते हैं।"],"m":"Geometry box, colours","c":"678","s":0},{"n":["Knot Tying & Friendship Bands","गाँठ बाँधना और फ्रेंडशिप बैंड"],"h":["Learn basic knots and braid a friendship band or macramé bracelet.","बुनियादी गाँठें सीखते हैं और फ्रेंडशिप बैंड या मैक्रमे ब्रेसलेट बुनते हैं।"],"m":"Strings, thread","c":"5678","s":0}]},{"n":["Cognitive & Thinking Skills","सोच-समझ और तर्क कौशल"],"i":[{"n":["Riddles & Brain Teasers","पहेलियाँ और दिमागी कसरत"],"h":["Solve a riddle by thinking aloud. Older classes make riddles for juniors.","बोलकर सोचते हुए पहेली हल करते हैं। बड़ी कक्षाएँ छोटे बच्चों के लिए पहेलियाँ बनाती हैं।"],"m":"Riddle cards","c":"5678","s":0},{"n":["Mental Maths Race","मन में गणित दौड़"],"h":["Solve oral sums without writing; use Vedic tricks (×11, squares ending in 5). Speed levels rise with class.","बिना लिखे मौखिक सवाल हल करते हैं; वैदिक तरकीबें (×11, 5 पर अंत होने वाले वर्ग) अपनाते हैं। कक्षा के अनुसार गति बढ़ाएँ।"],"m":"Board, chalk, timer","c":"5678","s":1},{"n":["Quiz Time","प्रश्नोत्तरी"],"h":["Team quiz on general knowledge, India and science with buzzer rounds.","सामान्य ज्ञान, भारत और विज्ञान पर बजर राउंड वाली टीम प्रश्नोत्तरी।"],"m":"Buzzer bell, score board","c":"5678","s":1},{"n":["Sudoku & Number Puzzles","सुडोकू और संख्या पहेलियाँ"],"h":["4×4 and 6×6 grids for Classes 5–6; 9×9 and magic squares for Classes 7–8.","कक्षा 5–6 के लिए 4×4 और 6×6, कक्षा 7–8 के लिए 9×9 सुडोकू और जादुई वर्ग।"],"m":"Puzzle sheets, pencils","c":"5678","s":0},{"n":["Chess","शतरंज"],"h":["Learn piece moves, then play in pairs. Classes 7–8 solve mate-in-two and hold a mini tournament.","मोहरों की चाल सीखकर जोड़ी में खेलते हैं। कक्षा 7–8 दो चाल में मात की पहेलियाँ हल करती हैं और मिनी टूर्नामेंट करती हैं।"],"m":"Chess sets, demo board","c":"5678","s":1},{"n":["Tangram & Jigsaw Puzzle","टैनग्राम और जिगसॉ पज़ल"],"h":["Make animal and house shapes from 7 tangram pieces; cut an old calendar picture into a jigsaw.","7 टैनग्राम टुकड़ों से जानवर और घर की आकृतियाँ बनाते हैं; पुराने कैलेंडर के चित्र को काटकर पज़ल जोड़ते हैं।"],"m":"Card sheets, scissors","c":"5678","s":0},{"n":["Cipher & Secret Code Breaker","गुप्त कोड खोजो"],"h":["Send and decode messages with a Caesar shift or symbol key.","सीज़र शिफ्ट या चिह्न-कुंजी से संदेश बनाते और खोलते हैं।"],"m":"Cipher wheels, sheets","c":"678","s":0},{"n":["Logic Grid Puzzles","लॉजिक ग्रिड पहेलियाँ"],"h":["Use clues and elimination to match people, hobbies and houses in a grid.","संकेत पढ़कर और तर्क लगाकर तालिका में व्यक्ति, रुचि और घर का सही मिलान करते हैं।"],"m":"Logic grid sheets","c":"678","s":0},{"n":["Treasure Hunt with Clues","सुराग से खज़ाना खोज"],"h":["Teams solve written clues one by one to reach the hidden treasure across the campus.","टीमें लिखे हुए सुराग एक-एक करके हल करके परिसर में छिपे खज़ाने तक पहुँचती हैं।"],"m":"Clue cards, small prize","c":"5678","s":1}]},{"n":["Creative Expression & Art","रचनात्मकता और कला"],"i":[{"n":["Drawing & Theme Painting","चित्रकला और विषय पर चित्र"],"h":["Draw on a theme such as 'My Village' or 'Environment' with pencil colours or watercolours.","'मेरा गाँव' या 'पर्यावरण' जैसे विषय पर रंगीन पेंसिल या पानी के रंगों से चित्र बनाते हैं।"],"m":"Drawing sheets, colours","c":"5678","s":1},{"n":["Poster Making","पोस्टर बनाना"],"h":["Make a poster with a picture and a catchy slogan on cleanliness, water saving or road safety.","स्वच्छता, जल बचत या सड़क सुरक्षा पर चित्र और असरदार नारे वाला पोस्टर बनाते हैं।"],"m":"Chart paper, markers","c":"5678","s":1},{"n":["Clay Modelling","मिट्टी के खिलौने"],"h":["Make fruits, animals and pots. Classes 7–8 make a group scene such as a village.","फल, जानवर और बर्तन बनाते हैं। कक्षा 7–8 गाँव जैसा सामूहिक दृश्य बनाती हैं।"],"m":"Clay, wooden tools","c":"5678","s":1},{"n":["Rangoli Making","रंगोली"],"h":["Decorate a rangoli with colours or flowers using symmetry and dots.","समरूपता और बिंदुओं के साथ रंगों या फूलों से रंगोली सजाते हैं।"],"m":"Rangoli colours, flowers","c":"5678","s":1},{"n":["Best Out of Waste","बेकार से बेहतर"],"h":["Make useful and artistic things from waste boxes, bottles, paper and old cloth; collage and masks too.","बेकार डिब्बों, बोतलों, कागज़ और पुराने कपड़ों से उपयोगी व कलात्मक चीज़ें बनाते हैं; कोलाज और मुखौटे भी।"],"m":"Waste items, glue, paint","c":"5678","s":1},{"n":["Folk Art: Warli, Madhubani & Gond","लोक कला: वर्ली, मधुबनी और गोंड"],"h":["Draw village scenes with Warli figures, Madhubani borders and Gond dots and lines.","वर्ली आकृतियों, मधुबनी किनारों और गोंड बिंदुओं-रेखाओं से ग्रामीण दृश्य बनाते हैं।"],"m":"Tinted paper, pens, brushes","c":"678","s":0},{"n":["Still-Life Shading","स्थिर वस्तु चित्र और छायांकन"],"h":["Look at real fruits or objects and shade light to dark with pencils.","असली फल या वस्तुओं को देखकर पेंसिल से हल्की से गहरी छाया बनाते हैं।"],"m":"Pencils, drawing pads, fruits","c":"678","s":0},{"n":["Comic Strip & Cartoon Drawing","कॉमिक पट्टी और कार्टून"],"h":["Draw a four-panel funny or moral comic with speech bubbles.","संवाद बुलबुलों के साथ चार खानों की हास्य या शिक्षाप्रद कॉमिक बनाते हैं।"],"m":"Comic templates, markers","c":"5678","s":0},{"n":["Mono Acting & Mime Show","एकल अभिनय और मूक अभिनय"],"h":["Act out one character alone, or tell a story with actions and no words.","अकेले एक किरदार का अभिनय करते हैं या बिना बोले हाव-भाव से कहानी दिखाते हैं।"],"m":"Simple props","c":"5678","s":1},{"n":["Fancy Dress","वेशभूषा प्रतियोगिता"],"h":["Dress as a great person and speak 2 to 4 lines about their life.","किसी महापुरुष की वेशभूषा पहनकर उनके जीवन के 2 से 4 वाक्य बोलते हैं।"],"m":"Costumes","c":"5678","s":1}]},{"n":["Language & Literacy","भाषा और साक्षरता"],"i":[{"n":["Story Writing","कहानी लेखन"],"h":["Give three words and write a story with a beginning, middle and end.","तीन शब्द देकर शुरुआत, मध्य और अंत वाली कहानी लिखवाते हैं।"],"m":"Notebooks, word cards","c":"5678","s":1},{"n":["Group Discussion","समूह चर्चा"],"h":["Discuss topics like 'Respect for elders' or 'Mobile: boon or curse', taking turns politely.","'बड़ों का सम्मान' या 'मोबाइल: वरदान या अभिशाप' जैसे विषयों पर बारी-बारी से शिष्टता से चर्चा करते हैं।"],"m":"Topic cards","c":"5678","s":1},{"n":["Elocution","भाषण प्रतियोगिता"],"h":["Give a 2-minute speech (3 minutes for Classes 7–8) with clear points and eye contact.","साफ़ बिंदुओं और आँख मिलाकर 2 मिनट का भाषण देते हैं (कक्षा 7–8 के लिए 3 मिनट)।"],"m":"Topic bowl, timer","c":"5678","s":1},{"n":["Recitation & Doha Pathan","कविता और दोहा पाठ"],"h":["Recite poems with expression, and Kabir, Rahim and Tulsi dohas with meanings.","भाव के साथ कविता तथा कबीर, रहीम और तुलसी के दोहे अर्थ सहित सुनाते हैं।"],"m":"Poem and doha charts","c":"5678","s":1},{"n":["Essay Writing","निबंध लेखन"],"h":["Write 10–12 lines (Classes 5–6) or about 150 words (Classes 7–8) on 'My School' or 'Water is Life'.","'मेरा विद्यालय' या 'जल ही जीवन है' पर 10–12 पंक्तियाँ (कक्षा 5–6) या लगभग 150 शब्द (कक्षा 7–8) लिखते हैं।"],"m":"Notebooks, pens","c":"5678","s":1},{"n":["Letter, Application & Diary Writing","पत्र, प्रार्थना-पत्र और डायरी लेखन"],"h":["Write letters to a friend or the principal, and a daily one-good-thing diary.","मित्र या प्रधानाचार्य को पत्र लिखते हैं और रोज़ एक अच्छी बात की डायरी लिखते हैं।"],"m":"Notebooks, pens","c":"5678","s":0},{"n":["Book Club & Book Review","पुस्तक क्लब और समीक्षा"],"h":["Read a story book and write 5 sentences (Classes 5–6) or a paragraph (Classes 7–8) as a review.","कहानी की किताब पढ़कर 5 वाक्य (कक्षा 5–6) या एक अनुच्छेद (कक्षा 7–8) में समीक्षा लिखते हैं।"],"m":"Library books","c":"5678","s":0},{"n":["Class Newspaper & Slogan Writing","कक्षा अख़बार और नारा लेखन"],"h":["In editorial teams, make a class newspaper with news, pictures, puzzles and slogans.","संपादकीय समूह बनाकर समाचार, चित्र, पहेलियों और नारों वाला कक्षा अख़बार तैयार करते हैं।"],"m":"Chart paper, pens","c":"5678","s":1},{"n":["Proverbs, Idioms & Word Wall","कहावतें, मुहावरे और शब्द दीवार"],"h":["Match idioms to meanings, complete proverbs, and add one new word daily to the wall.","मुहावरों को अर्थ से जोड़ते हैं, कहावतें पूरी करते हैं और रोज़ एक नया शब्द दीवार पर लगाते हैं।"],"m":"Word cards, wall chart","c":"5678","s":0}]},{"n":["Social & Moral Values","सामाजिक और नैतिक मूल्य"],"i":[{"n":["Clean Class & Campus Drive","कक्षा और परिसर सफाई अभियान"],"h":["Teams clean the classroom and ground on a weekly duty chart.","साप्ताहिक ड्यूटी चार्ट के अनुसार टीमें कक्षा और मैदान साफ़ करती हैं।"],"m":"Brooms, dustbins, gloves","c":"5678","s":1},{"n":["School Garden & Composting","विद्यालय बगीचा और जैविक खाद"],"h":["Plant saplings, weed, water, and make compost from leaves and fruit peels.","पौधे लगाते हैं, निराई-सिंचाई करते हैं और पत्तियों-छिलकों से जैविक खाद बनाते हैं।"],"m":"Saplings, trowels, watering cans","c":"5678","s":0},{"n":["Buddy System & Peer Tutoring","साथी प्रणाली और सहपाठी शिक्षण"],"h":["An older child becomes a buddy to a junior and helps with reading or revision for 20 minutes.","बड़ा बच्चा छोटे बच्चे का साथी बनकर 20 मिनट पढ़ने या दोहराने में मदद करता है।"],"m":"Flashcards, notebooks","c":"5678","s":0},{"n":["Kindness Chain & Thank-You Cards","दया की कड़ी और धन्यवाद कार्ड"],"h":["Do one good deed daily, write it on a slip, link the slips; make cards for staff and helpers.","रोज़ एक अच्छा काम करके पर्ची पर लिखते हैं और पर्चियों की कड़ी बनाते हैं; कर्मचारियों और सहायकों के लिए कार्ड बनाते हैं।"],"m":"Paper slips, card paper","c":"5678","s":0},{"n":["Group Story Telling","सामूहिक कहानी सुनाना"],"h":["Each child adds one part so the whole group builds a story with a moral.","हर बच्चा एक-एक भाग जोड़कर सब मिलकर सीख वाली कहानी पूरी करते हैं।"],"m":"Story starter cards","c":"5678","s":1},{"n":["Street Play (Nukkad Natak)","नुक्कड़ नाटक"],"h":["Perform a short play in the open ground on a social issue such as cleanliness or girl education.","स्वच्छता या बालिका शिक्षा जैसे सामाजिक मुद्दे पर खुले मैदान में छोटा नाटक करते हैं।"],"m":"Placards, simple costumes","c":"678","s":1},{"n":["Honesty Box & Moral Dilemma Circle","ईमानदारी बॉक्स और नैतिक दुविधा मंडली"],"h":["Pay honestly into an unwatched honesty box; discuss 'What would you do?' situations.","बिना निगरानी वाले ईमानदारी बॉक्स में सही पैसे डालते हैं; 'आप क्या करेंगे?' वाली स्थितियों पर चर्चा करते हैं।"],"m":"Box, scenario cards","c":"5678","s":0},{"n":["Interview an Elder","बुज़ुर्ग से बातचीत"],"h":["Ask a village elder 5 questions about old times and write a short report.","गाँव के बुज़ुर्ग से पुराने समय के बारे में 5 प्रश्न पूछकर छोटी रिपोर्ट लिखते हैं।"],"m":"Question sheet, notebook","c":"5678","s":0},{"n":["Recycle & Donation Drive","पुनर्चक्रण और दान अभियान"],"h":["Collect waste paper and plastic separately; bring old clothes and books for the needy.","बेकार कागज़ और प्लास्टिक अलग-अलग इकट्ठा करते हैं; ज़रूरतमंदों के लिए पुराने कपड़े-किताबें लाते हैं।"],"m":"Collection boxes, bags","c":"5678","s":0}]},{"n":["Life Skills & Leadership","जीवन कौशल और नेतृत्व"],"i":[{"n":["Public Speaking & Extempore","मंच पर बोलना और तुरंत भाषण"],"h":["Pick a topic card, plan 3 points in 30 seconds and speak for 1–2 minutes.","पर्ची निकालकर 30 सेकंड में 3 बिंदु सोचते हैं और 1–2 मिनट बोलते हैं।"],"m":"Topic cards, timer","c":"5678","s":1},{"n":["First Aid Basics","प्राथमिक उपचार"],"h":["Practise roller bandage, arm sling, burn and nosebleed care on a partner; remember 112 and 108.","साथी पर रोलर पट्टी, हाथ की स्लिंग, जलने और नकसीर का उपचार अभ्यास करते हैं; 112 और 108 याद रखते हैं।"],"m":"Bandages, gauze, helpline chart","c":"5678","s":1},{"n":["Class Leader & House Captain Duty","कक्षा नेता और हाउस कैप्टन की ज़िम्मेदारी"],"h":["Classes 5–6: Leader of the Day takes attendance. Classes 7–8: House Captains build teams and lead games.","कक्षा 5–6: आज का नेता उपस्थिति लेता है। कक्षा 7–8: हाउस कैप्टन टीम बनाते हैं और खेल में नेतृत्व करते हैं।"],"m":"Badges, attendance register","c":"5678","s":1},{"n":["Budget Game & Pocket Money Diary","बजट खेल और जेबखर्च डायरी"],"h":["₹ Plan to buy things within 100 and record money received and spent every day.","₹100 में सामान खरीदने की योजना बनाते हैं और मिले व खर्च किए पैसों का रोज़ हिसाब लिखते हैं।"],"m":"Price lists, diary","c":"5678","s":0},{"n":["Shop Keeping Game","दुकान-दुकान खेल"],"h":["Buy and sell with play money; add bills and give correct change.","नकली नोटों से खरीद-बिक्री करते हैं; बिल जोड़ते हैं और सही बाकी पैसे लौटाते हैं।"],"m":"Play currency, priced items","c":"5678","s":1},{"n":["Time Table & Goal Setting Chart","समय सारणी और लक्ष्य चार्ट"],"h":["Make a personal daily time table and write 3 goals for the year on a chart.","अपनी दिनचर्या की समय सारणी बनाते हैं और साल के 3 लक्ष्य चार्ट पर लिखते हैं।"],"m":"Chart paper, pens","c":"5678","s":0},{"n":["Map Reading & Route Planning","नक्शा पढ़ना और रास्ता तय करना"],"h":["Read a school or village map and plan the shortest safe route from home to school.","विद्यालय या गाँव का नक्शा पढ़कर घर से विद्यालय का सबसे छोटा सुरक्षित रास्ता तय करते हैं।"],"m":"Maps, rulers","c":"5678","s":0},{"n":["Decision Making & Conflict Solving","सही निर्णय और झगड़ा सुलझाना"],"h":["Role-play a quarrel and find a calm solution; discuss 'What will you do?' situations.","झगड़े का अभिनय करके शांति से हल निकालते हैं; 'आप क्या करेंगे?' वाली स्थितियों पर चर्चा करते हैं।"],"m":"Scenario cards","c":"5678","s":0},{"n":["Mock Parliament","नकली संसद"],"h":["Act as Prime Minister, ministers and opposition and debate a school or village issue.","प्रधानमंत्री, मंत्री और विपक्ष बनकर विद्यालय या गाँव के किसी मुद्दे पर बहस करते हैं।"],"m":"Name tags, rule sheet","c":"678","s":1}]},{"n":["Technology & Science","विज्ञान और तकनीक"],"i":[{"n":["Volcano Eruption Model","ज्वालामुखी मॉडल"],"h":["Make a clay mountain and pour soda and vinegar to show lava; discuss the reaction.","मिट्टी का पहाड़ बनाकर सोडा और सिरका डालते हैं और लावा देखते हैं; रासायनिक क्रिया पर बात करते हैं।"],"m":"Clay, soda, vinegar, tray","c":"5678","s":1},{"n":["Sink & Float and Magnet Hunt","डूबना-तैरना और चुंबक खोज"],"h":["Predict, test and record which objects float and which stick to a magnet.","पहले अनुमान लगाते हैं, फिर जाँचकर लिखते हैं कि कौन-सी चीज़ें तैरती हैं और कौन-सी चुंबक से चिपकती हैं।"],"m":"Water tub, objects, magnets","c":"5678","s":0},{"n":["Balloon Rocket & Paper Aeroplane","गुब्बारा रॉकेट और कागज़ का हवाई जहाज़"],"h":["Run a balloon on a string; hold a contest for the farthest-flying paper plane.","धागे पर गुब्बारा छोड़कर हवा के धक्के से चलते देखते हैं; सबसे दूर उड़ने वाले कागज़ के जहाज़ की प्रतियोगिता करते हैं।"],"m":"Balloons, string, straws, paper","c":"5678","s":1},{"n":["Simple Electric Circuit","सरल विद्युत परिपथ"],"h":["Join a cell, wires, switch and bulb. Classes 7–8 compare series and parallel circuits.","सेल, तार, स्विच और बल्ब जोड़ते हैं। कक्षा 7–8 श्रेणी और समानांतर परिपथ की तुलना करती हैं।"],"m":"Cells, wires, bulbs, switch","c":"5678","s":1},{"n":["Solar System Model","सौर मंडल मॉडल"],"h":["Make the planets in correct order and size with card sheets and colours.","गत्ते और रंगों से ग्रहों को सही क्रम और आकार में बनाते हैं।"],"m":"Card sheets, colours, thread","c":"5678","s":1},{"n":["Water Filter Making","जल छानक बनाना"],"h":["Layer sand, gravel and charcoal in a cut bottle to clean muddy water.","कटी बोतल में रेत, कंकड़ और कोयले की परतें लगाकर गंदा पानी साफ़ करते हैं।"],"m":"Bottle, sand, gravel, charcoal","c":"5678","s":1},{"n":["Human Robot & Block Coding","मानव रोबोट और ब्लॉक कोडिंग"],"h":["Give 'forward, back, left, right' commands to a partner robot; then build an animation in Scratch.","साथी को 'आगे, पीछे, बाएँ, दाएँ' आदेश देकर रोबोट की तरह चलाते हैं; फिर स्क्रैच में एनिमेशन बनाते हैं।"],"m":"Floor grid, computers or tablets","c":"5678","s":1},{"n":["Typing, Word & Slides","टाइपिंग, वर्ड और स्लाइड"],"h":["Type a paragraph, make a bold heading, save in a named folder; Classes 7–8 make a 4- slide presentation.","अनुच्छेद टाइप करते हैं, शीर्षक बोल्ड करते हैं और नाम वाले फोल्डर में सेव करते हैं; कक्षा 7–8 चार स्लाइड की प्रस्तुति बनाती हैं।"],"m":"Computer lab, word processor","c":"5678","s":0},{"n":["Science Exhibition","विज्ञान प्रदर्शनी"],"h":["Each house shows a working model or experiment and explains it to visitors.","हर हाउस अपना चालू मॉडल या प्रयोग दिखाता है और आगंतुकों को समझाता है।"],"m":"Models, charts, tables","c":"5678","s":1}]},{"n":["Environmental Studies & Nature","पर्यावरण और प्रकृति"],"i":[{"n":["Campus Tree Adoption","परिसर में पेड़ गोद लेना"],"h":["Each section adopts a tree, makes a name tag (Neem, Peepal, Banyan, Mango) and cares for it.","हर कक्षा एक पेड़ (नीम, पीपल, बरगद, आम) गोद लेकर नाम पट्टिका लगाती है और उसकी देखभाल करती है।"],"m":"Tags, string, watering cans","c":"5678","s":0},{"n":["Weather Chart & Rain Gauge","मौसम चार्ट और वर्षामापी"],"h":["Record temperature, clouds and rain daily; make a rain gauge from a cut bottle.","रोज़ तापमान, बादल और बारिश दर्ज करते हैं; कटी बोतल से वर्षामापी बनाते हैं।"],"m":"Weather chart, bottle, ruler","c":"5678","s":0},{"n":["Water Audit & Drip Calculator","जल बचत जाँच"],"h":["Measure water wasted by a dripping tap in one minute; calculate the loss in a day.","टपकते नल से एक मिनट में बर्बाद पानी मापते हैं और पूरे दिन का नुकसान निकालते हैं।"],"m":"Beaker, stopwatch, chart","c":"5678","s":0},{"n":["Seed Germination & Plant Growth Diary","बीज अंकुरण और पौधे की वृद्धि डायरी"],"h":["Grow beans or gram in cotton and note height every day with a sketch.","चना या मूँग रुई में उगाकर रोज़ लंबाई और चित्र के साथ डायरी में लिखते हैं।"],"m":"Cups, cotton, seeds, ruler","c":"5678","s":0},{"n":["Birds of Our Campus Count","परिसर के पक्षियों की गणना"],"h":["Sit quietly for 15 minutes and count and name the birds you see.","15 मिनट शांत बैठकर दिखे पक्षियों को गिनते और उनके नाम लिखते हैं।"],"m":"Notebook, pencil, bird chart","c":"5678","s":0},{"n":["Waste Segregation Drive","कचरा अलग करने का अभियान"],"h":["Set up green (wet) and blue (dry) bins and teach the school to sort waste.","हरे (गीला) और नीले (सूखा) डिब्बे लगाकर विद्यालय को कचरा अलग करना सिखाते हैं।"],"m":"Two bins, labels, gloves","c":"5678","s":0},{"n":["Save Water Rally","जल बचाओ रैली"],"h":["Walk with placards and slogans to spread the message of saving water.","तख्तियों और नारों के साथ रैली निकालकर पानी बचाने का संदेश देते हैं।"],"m":"Placards, slogans","c":"5678","s":1},{"n":["Biodiversity Walk & Leaf Herbarium","जैव विविधता भ्रमण और पत्ती संग्रह"],"h":["Collect fallen leaves and flowers, press them in a book and label their names.","गिरी पत्तियाँ-फूल इकट्ठा करके किताब में दबाते हैं और उनके नाम लिखते हैं।"],"m":"Old books, glue, album","c":"678","s":0},{"n":["Clean Village Rally","स्वच्छ गाँव रैली"],"h":["March through the village with slogans to give the message of cleanliness.","नारे लेकर गाँव में घूमते हुए सफाई का संदेश देते हैं।"],"m":"Placards, caps","c":"5678","s":0}]},{"n":["Performing Arts, Music & Rhythm","संगीत, नृत्य और ताल"],"i":[{"n":["Singing Competition","गायन प्रतियोगिता"],"h":["Sing solo or in a group; judge tune, rhythm and expression.","अकेले या समूह में गीत गाते हैं; सुर, ताल और भाव पर अंक दिए जाते हैं।"],"m":"Mic, speaker","c":"5678","s":1},{"n":["Antakshari","अंताक्षरी"],"h":["Start the next song with the last letter of the previous one; teams score for each song.","पिछले गीत के अंतिम अक्षर से अगला गीत शुरू करते हैं; हर गीत पर टीम को अंक मिलते हैं।"],"m":"Score board, bell","c":"5678","s":1},{"n":["Folk Dance","लोक नृत्य"],"h":["Learn group steps of an Indian folk or harvest dance such as Garba, Bhangra or Rai.","गरबा, भांगड़ा या राई जैसे भारतीय लोक या फसल नृत्य के सामूहिक कदम सीखते हैं।"],"m":"Dupattas, dandiya, speaker","c":"5678","s":1},{"n":["Group & Patriotic Songs","समूह गीत और देशभक्ति गीत"],"h":["Learn one group or patriotic song with actions for assembly.","प्रार्थना सभा के लिए हाव-भाव के साथ एक समूह या देशभक्ति गीत सीखते हैं।"],"m":"Lyrics chart, speaker","c":"5678","s":0},{"n":["Sargam & Basic Taal","सरगम और बुनियादी ताल"],"h":["Sing Sa Re Ga Ma up and down; clap Teentaal (16 beats) and Dadra (6 beats).","सा रे ग म का आरोह-अवरोह गाते हैं; तीनताल (16 मात्रा) और दादरा (6 मात्रा) पर ताली बजाते हैं।"],"m":"Harmonium or tanpura app, tabla or dholak","c":"5678","s":0},{"n":["Rhythm Circle & Waste Instruments","ताल घेरा और बेकार से वाद्य यंत्र"],"h":["Keep a beat together with claps, plates and shakers; make instruments from boxes, bottles and spoons.","ताली, थाली और झुनझुने से एक ताल बजाते हैं; डिब्बों, बोतलों और चम्मचों से वाद्य यंत्र बनाते हैं।"],"m":"Steel plates, bottles, spoons","c":"5678","s":0},{"n":["One-Act Skit","एकांकी नाटक"],"h":["Perform a scripted skit on a great person, nature care or online manners.","महापुरुष, पर्यावरण रक्षा या ऑनलाइन शिष्टाचार पर आधारित लिखित एकांकी नाटक प्रस्तुत करते हैं।"],"m":"Scripts, costumes","c":"5678","s":1},{"n":["Puppet Show","कठपुतली शो"],"h":["Make paper or sock puppets and perform a Panchatantra story.","कागज़ या मोज़े की कठपुतलियाँ बनाकर पंचतंत्र की कहानी प्रस्तुत करते हैं।"],"m":"Paper, socks, sticks, backdrop","c":"5678","s":0},{"n":["Assembly Anchoring & Compering","सभा संचालन और एंकरिंग"],"h":["Anchor the morning assembly: welcome, thought, news and thanks, in English and Hindi.","प्रार्थना सभा का संचालन करते हैं: स्वागत, सुविचार, समाचार और धन्यवाद, अंग्रेज़ी और हिंदी में।"],"m":"Mic, script cards","c":"678","s":1}]},{"n":["Health, Hygiene & Nutrition","स्वास्थ्य, स्वच्छता और पोषण"],"i":[{"n":["Healthy vs. Junk Food Sort","पौष्टिक बनाम जंक फूड छँटाई"],"h":["Sort food cards into 'Everyday' and 'Rarely' groups and give reasons.","भोजन के चित्रों को 'रोज़' और 'कभी-कभी' श्रेणियों में बाँटकर कारण बताते हैं।"],"m":"Food cards, paper plates","c":"5678","s":0},{"n":["Balanced Thali & Food Groups","संतुलित थाली और खाद्य समूह"],"h":["Draw a thali with grains, dal, vegetables, curd and millets; name what each gives the body.","अनाज, दाल, सब्ज़ी, दही और मोटे अनाज वाली थाली बनाते हैं; हर चीज़ से शरीर को क्या मिलता है बताते हैं।"],"m":"Thali sheets, colour pencils","c":"5678","s":0},{"n":["Nutrition Label Detective","पैकेट लेबल जासूस"],"h":["Read real wrappers and compare sugar, salt and ingredients; find the healthier pack.","असली पैकेट पढ़कर चीनी, नमक और सामग्री की तुलना करते हैं; ज़्यादा स्वस्थ पैकेट पहचानते हैं।"],"m":"Clean wrappers, magnifier","c":"5678","s":0},{"n":["Personal Grooming Checklist","व्यक्तिगत स्वच्छता सूची"],"h":["Friendly morning check of nails, hair, handkerchief, shoes and water bottle.","सुबह नाखून, बाल, रुमाल, जूते और पानी की बोतल की दोस्ताना जाँच करते हैं।"],"m":"Weekly star chart","c":"5678","s":0},{"n":["Handwashing Demo","हाथ धोने का तरीका"],"h":["Wash hands with soap for 20 seconds in 6 steps; teach juniors.","साबुन से 20 सेकंड तक 6 चरणों में हाथ धोते हैं; छोटे बच्चों को सिखाते हैं।"],"m":"Soap, water, steps poster","c":"5678","s":0},{"n":["Healthy Habits Tracker","स्वस्थ आदतों का चार्ट"],"h":["Tick a weekly chart for water, sleep, play, fruit and screen time.","साप्ताहिक चार्ट पर पानी, नींद, खेल, फल और स्क्रीन समय पर निशान लगाते हैं।"],"m":"Habit chart, stickers","c":"5678","s":0},{"n":["Bag Weight & Sitting Posture Check","बस्ते का वज़न और बैठने की मुद्रा"],"h":["Weigh school bags (should be light) and practise sitting with a straight back.","बस्ते का वज़न देखते हैं (हल्का होना चाहिए) और सीधी पीठ करके बैठने का अभ्यास करते हैं।"],"m":"Weighing scale, posture chart","c":"5678","s":0},{"n":["Kitchen Basics: Salad & Nimbu Pani","रसोई की बुनियाद: सलाद और नींबू पानी"],"h":["Wash hands and vegetables, cut a salad safely and make nimbu pani with teacher supervision.","हाथ-सब्ज़ियाँ धोकर शिक्षक की निगरानी में सुरक्षित सलाद काटते और नींबू पानी बनाते हैं।"],"m":"Vegetables, lemons, safe knives, plates","c":"678","s":0},{"n":["Growing-Up Health Talk","किशोर स्वास्थ्य चर्चा"],"h":["Teacher or counsellor talks on hygiene, sleep, nutrition and body changes, in separate boys' and girls' groups.","शिक्षक या परामर्शदाता स्वच्छता, नींद, पोषण और शारीरिक बदलावों पर लड़कों और लड़कियों के अलग समूहों में बात करते हैं।"],"m":"Charts, quiet room","c":"78","s":0}]},{"n":["Emotional Intelligence & Mindfulness","भावनात्मक समझ और शांति"],"i":[{"n":["Daily Mood Check-In","रोज़ की मनोदशा जाँच"],"h":["Clip your name on a mood chart (Happy, Calm, Tired, Worried) each morning.","हर सुबह मनोदशा चार्ट (खुश, शांत, थका हुआ, चिंतित) पर अपने नाम की क्लिप लगाते हैं।"],"m":"Mood chart, clips","c":"5678","s":0},{"n":["Compliment Web (Yarn Circle)","प्रशंसा का जाल (ऊन घेरा)"],"h":["Toss a ball of yarn and say one kind thing about the child who catches it.","ऊन का गोला फेंकते हैं और पकड़ने वाले साथी की एक अच्छी बात बताते हैं।"],"m":"Ball of wool","c":"5678","s":0},{"n":["I-Statement Conflict Solver","'मैं' वाक्य से झगड़ा सुलझाना"],"h":["Say 'I feel ___ when ___, and I would like ___' to solve a problem calmly.","'जब आप ___ करते हैं तो मुझे ___ लगता है, मैं चाहता/चाहती हूँ ___' कहकर शांति से समस्या सुलझाते हैं।"],"m":"Sentence frame poster","c":"5678","s":0},{"n":["Mindful Listening & Gratitude Journal","ध्यान से सुनना और आभार डायरी"],"h":["Sit quietly for two minutes and list five far sounds; write three good things in a diary.","दो मिनट शांत बैठकर पाँच दूर की आवाज़ें पहचानते हैं; डायरी में तीन अच्छी बातें लिखते हैं।"],"m":"Chime bell, diaries","c":"5678","s":0},{"n":["Box Breathing & Calm Corner","बॉक्स ब्रीदिंग और शांत कोना"],"h":["Breathe in 4, hold 4, out 4, hold 4; use a calm corner when upset.","4 गिनती साँस लेना, 4 रोकना, 4 छोड़ना, 4 रोकना; परेशान होने पर शांत कोने में बैठते हैं।"],"m":"Mats, soft toys, chime","c":"5678","s":0},{"n":["Kindness Jar Challenge","दयालुता बर्तन चुनौती"],"h":["Drop a slip in the jar for each kind act and read them together on Friday.","हर अच्छे काम पर पर्ची बर्तन में डालते हैं और शुक्रवार को सब मिलकर पढ़ते हैं।"],"m":"Jar, paper slips","c":"5678","s":0},{"n":["Peer Pressure & Saying No Role-Play","साथियों का दबाव और 'ना' कहना"],"h":["Act out situations where friends push you to do wrong and practise a firm, polite 'No'.","ऐसी स्थितियों का अभिनय करते हैं जहाँ दोस्त गलत काम के लिए कहें और दृढ़ व विनम्र 'ना' कहना सीखते हैं।"],"m":"Scenario cards","c":"678","s":0},{"n":["Worry Box & Goal Reflection","चिंता बॉक्स और लक्ष्य चिंतन"],"h":["Write worries on slips, sort them into 'I can control' and 'I cannot', and plan one step.","चिंताएँ पर्ची पर लिखकर 'मेरे हाथ में' और 'मेरे हाथ में नहीं' में बाँटते हैं और एक कदम की योजना बनाते हैं।"],"m":"Slips, box, planner","c":"78","s":0}]},{"n":["Maths Fun & Number Skills","गणित का मज़ा और संख्या कौशल"],"i":[{"n":["Times-Table Chain Game","पहाड़ा शृंखला खेल"],"h":["Say the next number of a table in a chain (tables up to 20); a mistake means restarting.","पहाड़े की अगली संख्या बारी-बारी से बोलते हैं (20 तक के पहाड़े); गलती होने पर नए सिरे से शुरू करते हैं।"],"m":"None needed","c":"5678","s":0},{"n":["Maths Bingo","गणित बिंगो"],"h":["Solve sums called out and mark the answer on a bingo card.","बोले गए सवाल हल करके उत्तर को बिंगो कार्ड पर चिह्नित करते हैं।"],"m":"Bingo cards, counters","c":"5678","s":0},{"n":["Fractions, Decimals & Percent","भिन्न, दशमलव और प्रतिशत"],"h":["Fold paper or a roti into halves, quarters and eighths. Classes 7–8 link them to decimals and percent.","कागज़ या रोटी को आधा, चौथाई और आठवें भाग में मोड़ते हैं। कक्षा 7–8 इन्हें दशमलव और प्रतिशत से जोड़ती हैं।"],"m":"Paper, chart","c":"5678","s":0},{"n":["Class Survey, Bar Graph & Pie Chart","कक्षा सर्वे, बार ग्राफ़ और पाई चार्ट"],"h":["Ask classmates a question, tally answers and draw a bar graph; Class 8 also draws a pie chart.","सहपाठियों से प्रश्न पूछकर उत्तर गिनते हैं और बार ग्राफ़ बनाते हैं; कक्षा 8 पाई चार्ट भी बनाती है।"],"m":"Graph paper, protractor","c":"5678","s":0},{"n":["Geometry Hunt & Angle Art","ज्यामिति खोज और कोण कला"],"h":["Find lines, angles and shapes around the campus; measure angles with a protractor.","परिसर में रेखाएँ, कोण और आकृतियाँ खोजते हैं; चाँदे से कोण नापते हैं।"],"m":"Protractor, ruler, notebook","c":"5678","s":0},{"n":["Measure the Campus","परिसर की नाप"],"h":["Measure the length and width of the room or ground with a tape; find perimeter and area.","फीते से कमरे या मैदान की लंबाई-चौड़ाई नापकर परिमाप और क्षेत्रफल निकालते हैं।"],"m":"Measuring tape, chalk","c":"678","s":0},{"n":["Algebra Balance Game","बीजगणित तराज़ू खेल"],"h":["Use a balance and weights to find the unknown 'x' and write it as an equation.","तराज़ू और बाँटों से अज्ञात 'x' का मान खोजते हैं और उसे समीकरण के रूप में लिखते हैं।"],"m":"Balance scale, weights","c":"78","s":0},{"n":["Maths Mela (Puzzle Fair)","गणित मेला"],"h":["Houses set up stalls with puzzles, games and models and earn points from visitors.","हाउस पहेलियों, खेलों और मॉडलों वाले स्टॉल लगाते हैं और आगंतुकों से अंक पाते हैं।"],"m":"Charts, puzzle cards, score sheet","c":"5678","s":1}]},{"n":["Spoken English & Communication","अंग्रेज़ी बोलचाल और संवाद"],"i":[{"n":["Ten-Line Talk","दस वाक्य वार्ता"],"h":["Speak 5–8 lines (Classes 5–6) or 10 lines (Classes 7–8) on 'My Best Friend' without reading.","'मेरा सबसे अच्छा दोस्त' जैसे विषय पर बिना देखे 5–8 वाक्य (कक्षा 5–6) या 10 वाक्य (कक्षा 7–8) बोलते हैं।"],"m":"Topic cards","c":"5678","s":0},{"n":["Interview a Classmate","साथी का साक्षात्कार"],"h":["Ask three to five English questions to a classmate and introduce them to the class.","साथी से तीन से पाँच अंग्रेज़ी प्रश्न पूछकर कक्षा से उसका परिचय कराते हैं।"],"m":"Question list","c":"5678","s":0},{"n":["Word of the Day Wall","आज का शब्द दीवार"],"h":["Learn one new word daily, say it in a sentence and put it on the word wall.","रोज़ एक नया शब्द सीखते हैं, उसका वाक्य बनाते हैं और शब्द दीवार पर लगाते हैं।"],"m":"Chart, word cards","c":"5678","s":0},{"n":["Everyday Role-Play Conversations","रोज़ की बातचीत का अभिनय"],"h":["Act out talks at a shop, bank, doctor's clinic or on the phone in English.","दुकान, बैंक, डॉक्टर के पास या फ़ोन पर होने वाली बातचीत का अंग्रेज़ी में अभिनय करते हैं।"],"m":"Simple props, toy phone","c":"5678","s":0},{"n":["Tongue Twister Time","जीभ मरोड़ अभ्यास"],"h":["Say tongue twisters slowly, then faster, to improve clear pronunciation.","जीभ मरोड़ वाक्य पहले धीरे, फिर तेज़ बोलते हैं; उच्चारण साफ़ होता है।"],"m":"Twister chart","c":"5678","s":0},{"n":["Picture & Situation Description","चित्र और स्थिति का वर्णन"],"h":["Look at a picture and describe people, place and action in 5–8 sentences.","चित्र देखकर लोगों, जगह और काम का 5–8 वाक्यों में वर्णन करते हैं।"],"m":"Picture cards","c":"5678","s":0},{"n":["Just-a-Minute & Debate","एक मिनट बोलो और वाद-विवाद"],"h":["Speak for one minute without pausing; Classes 7–8 debate 'Books vs. Screens'.","बिना रुके एक मिनट बोलते हैं; कक्षा 7–8 'पुस्तकें बनाम मोबाइल' पर वाद-विवाद करती हैं।"],"m":"Timer, rubric","c":"5678","s":1},{"n":["News Reading & Anchoring","समाचार वाचन और एंकरिंग"],"h":["Read the day's news headlines in the assembly and anchor in clear English.","सभा में दिन की प्रमुख खबरें पढ़ते हैं और साफ़ अंग्रेज़ी में संचालन करते हैं।"],"m":"Newspaper, mic","c":"5678","s":1}]},{"n":["Reading & Library Club","पठन और पुस्तकालय क्लब"],"i":[{"n":["Silent Reading Time","शांत पठन समय"],"h":["Everyone reads a book of their choice quietly for 15 minutes.","सभी बच्चे 15 मिनट शांत बैठकर अपनी पसंद की किताब पढ़ते हैं।"],"m":"Class library books","c":"5678","s":0},{"n":["Reading Passport","पठन पासपोर्ट"],"h":["Get a stamp or sticker for each book read; reach levels like Bronze, Silver and Gold.","पढ़ी हर किताब पर मुहर या स्टिकर पाते हैं; कांस्य, रजत और स्वर्ण जैसे स्तर पूरे करते हैं।"],"m":"Passport cards, stickers","c":"5678","s":0},{"n":["Book Talk Corner","पुस्तक चर्चा कोना"],"h":["Tell the class about a favourite book in one minute without giving away the ending.","अपनी पसंदीदा किताब के बारे में अंत बताए बिना कक्षा को एक मिनट में बताते हैं।"],"m":"Chair, books","c":"5678","s":0},{"n":["Read-Aloud Buddies","छोटों को पढ़कर सुनाना"],"h":["Read a picture story aloud to children of Classes 1–3 with voice and actions.","कक्षा 1–3 के बच्चों को आवाज़ और हाव-भाव के साथ चित्र वाली कहानी पढ़कर सुनाते हैं।"],"m":"Picture storybooks","c":"5678","s":0},{"n":["Library Treasure Hunt","पुस्तकालय खज़ाना खोज"],"h":["Use clues to find books by author, title and shelf number.","संकेतों की मदद से लेखक, शीर्षक और अलमारी संख्या के अनुसार किताबें खोजते हैं।"],"m":"Clue cards","c":"5678","s":0},{"n":["Make Your Own Book & Class Magazine","अपनी किताब और कक्षा पत्रिका"],"h":["Write and illustrate a short book; Classes 7–8 collect stories and poems into a class magazine.","छोटी किताब लिखकर चित्र बनाते हैं; कक्षा 7–8 कहानियाँ-कविताएँ जोड़कर कक्षा पत्रिका बनाती हैं।"],"m":"Paper, stapler, colours","c":"5678","s":0},{"n":["Newspaper Reading: Fact vs. Opinion","अख़बार पठन: तथ्य बनाम राय"],"h":["Read a news article and underline facts in one colour and opinions in another.","समाचार पढ़कर तथ्यों को एक रंग से और राय को दूसरे रंग से रेखांकित करते हैं।"],"m":"Newspapers, highlighters","c":"678","s":0},{"n":["Author Study","लेखक अध्ययन"],"h":["Read two books by one author (e.g. Premchand, Ruskin Bond) and compare style and themes.","एक लेखक (जैसे प्रेमचंद, रस्किन बॉन्ड) की दो किताबें पढ़कर शैली और विषयों की तुलना करते हैं।"],"m":"Library books, comparison sheet","c":"678","s":0}]},{"n":["Culture, History & Citizenship","संस्कृति, इतिहास और नागरिकता"],"i":[{"n":["Festival Calendar & Craft","त्योहार कैलेंडर और शिल्प"],"h":["Make a calendar of festivals of all religions and craft diyas, rakhis or kites.","सभी धर्मों के त्योहारों का कैलेंडर बनाते हैं और दीया, राखी या पतंग बनाते हैं।"],"m":"Chart, colours, paper","c":"5678","s":0},{"n":["Know Our India Map Puzzle","भारत का नक्शा पहेली"],"h":["Fit a puzzle map and name states and capitals; Classes 7–8 add rivers and mountains.","नक्शे की पहेली जोड़कर राज्यों और राजधानियों के नाम बताते हैं; कक्षा 7–8 नदियाँ और पर्वत जोड़ती हैं।"],"m":"India puzzle map, outline maps","c":"5678","s":0},{"n":["Our Village Map & Heritage Walk","हमारा गाँव नक्शा और विरासत भ्रमण"],"h":["Draw a map of the village with the school, road, temple, market and fields; note old places.","विद्यालय, सड़क, मंदिर, बाज़ार और खेतों के साथ गाँव का नक्शा बनाते हैं; पुरानी जगहें दर्ज करते हैं।"],"m":"Chart paper, colours","c":"5678","s":0},{"n":["Community Helper Interview","समुदाय के सहायक से बातचीत"],"h":["Ask a farmer, shopkeeper or postman 3–5 questions and report to the class.","किसान, दुकानदार या डाकिया से 3–5 प्रश्न पूछकर कक्षा को रिपोर्ट देते हैं।"],"m":"Question sheet","c":"5678","s":0},{"n":["Freedom Fighters Role-Play","स्वतंत्रता सेनानी अभिनय"],"h":["Act out a short scene about Gandhi, Bhagat Singh, Rani Lakshmibai or Tantya Tope.","गांधीजी, भगत सिंह, रानी लक्ष्मीबाई या तात्या टोपे पर छोटा दृश्य अभिनय करते हैं।"],"m":"Simple costumes","c":"5678","s":0},{"n":["My Rights & Duties Charter","मेरे अधिकार और कर्तव्य चार्ट"],"h":["Make a poster of child rights and duties; Classes 7–8 link them to Fundamental Rights and Duties.","बच्चों के अधिकार और कर्तव्यों का पोस्टर बनाते हैं; कक्षा 7–8 इन्हें मौलिक अधिकारों और कर्तव्यों से जोड़ती हैं।"],"m":"Chart paper, markers","c":"678","s":0},{"n":["Mock Gram Sabha","नकली ग्राम सभा"],"h":["Discuss village problems like water, roads and cleanliness, and decide by vote.","पानी, सड़क और सफाई जैसी गाँव की समस्याओं पर चर्चा करके मतदान से निर्णय लेते हैं।"],"m":"Agenda sheet, voting slips","c":"678","s":0},{"n":["Constitution & National Symbols Quiz","संविधान और राष्ट्रीय प्रतीक प्रश्नोत्तरी"],"h":["Learn the Preamble, national symbols and anthem rules; hold a quiz around Constitution Day (26 November).","प्रस्तावना, राष्ट्रीय प्रतीक और राष्ट्रगान के नियम सीखते हैं; संविधान दिवस (26 नवंबर) के आसपास प्रश्नोत्तरी करते हैं।"],"m":"Charts, quiz cards","c":"5678","s":1},{"n":["History Timeline Wall","इतिहास समय रेखा दीवार"],"h":["Build a class wall timeline of important events with pictures and dates.","चित्रों और तारीख़ों के साथ महत्वपूर्ण घटनाओं की कक्षा की समय रेखा दीवार बनाते हैं।"],"m":"Chart paper, cards, string","c":"678","s":0}]},{"n":["Safety & Awareness","सुरक्षा और जागरूकता"],"i":[{"n":["Road Safety Signs Walk","सड़क सुरक्षा चिह्न भ्रमण"],"h":["Learn road signs and practise safe crossing on a floor map.","सड़क के चिह्न सीखते हैं और फर्श पर बने नक्शे पर सुरक्षित सड़क पार करने का अभ्यास करते हैं।"],"m":"Sign cards, chalk","c":"5678","s":0},{"n":["Personal Safety: Good Touch, Bad Touch","व्यक्तिगत सुरक्षा: अच्छा स्पर्श, बुरा स्पर्श"],"h":["Teacher uses stories and pictures: my body is mine; say NO, move away and tell a trusted adult. Childline 1098.","शिक्षक कहानी और चित्रों से सिखाते हैं: मेरा शरीर मेरा है; 'ना' कहें, दूर हटें और भरोसेमंद बड़े को बताएँ। चाइल्डलाइन 1098।"],"m":"Safety picture cards","c":"5678","s":0},{"n":["Fire & Earthquake Drill","आग और भूकंप अभ्यास"],"h":["Practise 'drop, cover, hold' and walking calmly to the safe ground; learn to use a fire bucket.","'झुको, ढको, पकड़ो' और शांति से सुरक्षित मैदान तक जाने का अभ्यास करते हैं; आग की बाल्टी का उपयोग सीखते हैं।"],"m":"Evacuation map, whistle, sand bucket","c":"5678","s":0},{"n":["Emergency Numbers Practice","आपातकालीन नंबर अभ्यास"],"h":["Memorise 100, 101, 108, 112, 1098 and parents' numbers; role-play making a call.","100, 101, 108, 112, 1098 और माता-पिता के नंबर याद करते हैं; फ़ोन करने का अभिनय करते हैं।"],"m":"Number cards, toy phone","c":"5678","s":0},{"n":["Be Safe Online","ऑनलाइन सुरक्षित रहें"],"h":["Rules: never share passwords, don't click unknown links, tell an adult about odd messages; Classes 7–8 spot fake news.","नियम: पासवर्ड किसी को न बताएँ, अनजान लिंक न खोलें, अजीब संदेश पर बड़ों को बताएँ; कक्षा 7–8 फर्जी खबरें पहचानती हैं।"],"m":"Rules poster, sample messages","c":"5678","s":0},{"n":["Say No to Bullying Pledge","दबंगई को ना कहें प्रतिज्ञा"],"h":["Role-play how to stand up to bullying and sign a class pledge.","दबंगई का सामना करने का अभिनय करते हैं और कक्षा की प्रतिज्ञा पर हस्ताक्षर करते हैं।"],"m":"Pledge chart, markers","c":"5678","s":0},{"n":["Electrical & Lab Safety Walk","बिजली और प्रयोगशाला सुरक्षा भ्रमण"],"h":["Spot unsafe switches, wires and chemicals around the school and list safe habits.","विद्यालय में असुरक्षित स्विच, तार और रसायन पहचानकर सुरक्षित आदतों की सूची बनाते हैं।"],"m":"Checklist, pencil","c":"5678","s":0},{"n":["Cycle Safety & Road Rules","साइकिल सुरक्षा और यातायात नियम"],"h":["Learn riding on the left, hand signals, helmet and lights; practise on a marked track.","बाईं ओर चलना, हाथ के संकेत, हेलमेट और बत्ती सीखते हैं; निशान लगे रास्ते पर अभ्यास करते हैं।"],"m":"Cones, chalk, cycle","c":"678","s":0},{"n":["Junior Drill Marshal","जूनियर ड्रिल मार्शल"],"h":["Help teachers in a mock disaster drill: count students, guide lines and carry the first-aid box.","नकली आपदा अभ्यास में शिक्षकों की मदद करते हैं: विद्यार्थियों को गिनना, पंक्तियाँ संभालना और प्राथमिक उपचार बॉक्स ले जाना।"],"m":"Whistle, first-aid box, exit map","c":"78","s":1}]}];
+for(const k in AD)P[k]=AD[k].split('\n').map(l=>{const j=l.indexOf(':');return{n:l.slice(0,j),items:l.slice(j+1).split(';').map(t=>{const[n,s]=t.split('~');const st=n.endsWith('*');return{n:st?n.slice(0,-1):n,s:s||'',st}})}});
+P.md=MD.map(a=>({n:a.n[0],hi:a.n[1],items:a.i.map(it=>({n:it.n[0],hi:it.n[1],s:it.c,st:!!it.s,how:it.h,m:it.m}))}));
+const PPN=[['Pre-Math & Number Readiness','गणित की तैयारी'],['Spoken English & Vocabulary','अंग्रेज़ी बोलचाल और शब्द भंडार'],['Storytelling & Role Play','कहानी और अभिनय'],['Festivals, Culture & My Surroundings','त्योहार, संस्कृति और मेरा परिवेश'],['Sensory & Free Play','संवेदी और मुक्त खेल']];
+P.pr.forEach((A,k)=>{A.n=P.md[k].n;A.hi=P.md[k].hi});
+P.pp.forEach((A,k)=>{if(k<12){A.n=P.md[k].n;A.hi=P.md[k].hi}else{A.n=PPN[k-12][0];A.hi=PPN[k-12][1]}});
+const H={wisdom:['Wisdom House',`2026-12-01|8|Good Habits for a Strong Start|Action rhyme on morning habits|Good habit or bad habit? show-card game|Discipline
+2026-12-03|7|Respect for Everyone|Learn 3 simple Indian Sign Language signs|Kind or unkind? situation cards|Inclusion
+2026-12-05|6|Soil Is Life|Hindi poem or folk song on mitti|Guess the crop from real samples|Fertile
+2026-12-08|5|Winter Fitness and Food|Group Surya Namaskar demo|Sort pictures: healthy food or junk food|Nutrition
+2026-12-10|4|Rights and Duties|Poster walk: I have the right to...|Quick-fire: right or duty?|Rights
+2026-12-12|3|Madhya Pradesh Pride|Local folk song, or a display of Gond art|Picture quiz: name this place in MP|Heritage
+2026-12-15|8|The Iron Man of India|Patriotic song with the tricolour|Match the leader with the title|Unity
+2026-12-17|7|Dreams That Fly|Poem Spread your wings; paper-plane flying|Riddles: what flies and what does not?|Aspire
+2026-12-19|6|Science Magic|Science rhyme or rap|Quick Why? science riddles|Curiosity
+2026-12-22|5|Maths Is Magic|Maths rhymes and a human number line|Mental-maths race: class vs class|Genius
+2026-12-24|4|The Smart Consumer|Simple Christmas Eve carol and a kindness message|Read the label with real packets|Aware
+2026-12-28|3|Stories with Values|Puppet show or mime|Guess the moral of the story|Integrity
+2026-12-30|8|Our Year 2026|Memory-lane song or group dance|How well do you remember 2026? quiz|Gratitude`.split('\n').map(r=>r.split('|'))],
+courage:['Courage House',`2026-12-02|7|Clean Air, Clean Earth|Slogan chant and poster walk|Dustbin game: wet, dry, plastic|Pollution
+2026-12-04|6|Salute to the Navy|Navy march and sailor mime|Land, air or water? Sort the vehicles|Vigilant
+2026-12-07|5|Salute to Our Soldiers|Patriotic song and mini parade|Identify the service from the uniform|Sacrifice
+2026-12-09|4|Honesty Pays|Poem or mime: The honest friend|Hands up or down: honest or dishonest?|Honesty
+2026-12-11|3|Mighty Mountains|Mountain-climbing action song; clay mountain models|Name the mountain or river from clues|Summit
+2026-12-14|8|Save Energy, Save Future|Switch off street play|Switch ON / switch OFF action game|Conserve
+2026-12-16|7|Vijay Diwas|Patriotic poems in English and Hindi|Armed forces quiz|Valour
+2026-12-18|6|Many Colours, One Heart|Folk dances of different states|Which festival is this?|Harmony
+2026-12-21|5|The Shortest Day|Sun poem and shadow play|Day or night? Summer or winter?|Solstice
+2026-12-23|4|Annadata: Our Farmers|Farmers' folk song and Hindi poem|Rabi or Kharif? Wheat, gram, rice, soybean|Harvest
+2026-12-26|3|Veer Bal Diwas|Respectful tribute: one minute of silence and a short song|Brave or afraid? Real-life situation cards|Fearless
+2026-12-29|8|Brave Heroes of Madhya Pradesh|Costume parade of the heroes|Who am I? clue game|Courage
+2026-12-31|7|Dream 2027|Farewell-to-2026 song and group dance|Year-end round-up quiz|Resolve`.split('\n').map(r=>r.split('|'))]};
+const CR=[['Content and theme',10],['Creativity and originality',10],['Speaking, confidence, English',10],['Teamwork and participation',10],['Audience engagement',5],['Discipline and timing',5]];
+const PN=[['Read from paper (-2)',2],['Time off by 3+ min (-2)',2],['Teacher helped (-3)',3],['Poor discipline (-2)',2]];
+</script>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithPopup,signInWithRedirect,getRedirectResult,GoogleAuthProvider,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,getDoc,getDocs,onSnapshot,query,where,writeBatch} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+/* ====== FIREBASE WEB APP CONFIG (Project: rbs-convent-school-b8bc9) ====== */
+const firebaseConfig={
+  apiKey:"AIzaSyBoqoEpnSF-MzyemkSdxFOsL64laCHVCoY",
+  authDomain:"rbs-convent-school-b8bc9.firebaseapp.com",
+  projectId:"rbs-convent-school-b8bc9",
+  storageBucket:"rbs-convent-school-b8bc9.firebasestorage.app",
+  messagingSenderId:"602336537722",
+  appId:"1:602336537722:web:64f0febe65325df7fd9fc3",
+  measurementId:"G-G6TNVHH2Y3"
+};
+const SUPER_ADMIN='008ankitpatel@gmail.com';
+/* ======================================================================================================== */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+if(firebaseConfig.apiKey.startsWith('PASTE')){$('setup').hidden=false;throw new Error('Firebase config missing')}
+const app=initializeApp(firebaseConfig),auth=getAuth(app);
+const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+const today=()=>new Date().toLocaleDateString('en-CA');
+const shiftDate=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
+const cl=c=>/^\d$/.test(c)?`Class ${c} / कक्षा ${c}`:c;
+const TDEF={Nursery:'Bhargava Madam',LKG:'Anshu Madam',UKG:'Mamta Madam','1':'Anshi Jain Madam','2':'Kirti Vyas Madam','3':'Subhi Madam','4':'Aarti Rajput Madam','5':'Aarti K. Madam','6':'Surbhi Madam','7':'Vinod Sir','8':'Vijay Sir'};
+const DEF_VEHICLES=[
+  {id:'v_tata_bus',name:'Tata Bus',vehNo:'',driver:'',villages:'',studentIds:[],ord:1},
+  {id:'v_magic_1',name:'Magic 1',vehNo:'',driver:'',villages:'',studentIds:[],ord:2},
+  {id:'v_magic_2',name:'Magic 2',vehNo:'',driver:'',villages:'',studentIds:[],ord:3},
+  {id:'v_force_cruiser',name:'Force Cruiser',vehNo:'',driver:'',villages:'',studentIds:[],ord:4},
+  {id:'v_xylo',name:'Xylo',vehNo:'',driver:'',villages:'',studentIds:[],ord:5}
+];
+const DEF_LIT_PARAMS=['Hindi Reading & Fluency','Hindi Writing & Matra','English Reading & Phonics','English Spelling & Sentences','Basic Numeracy & Tables','Comprehension & Expression'];
+const UI=[['Proper school uniform','सही स्कूल यूनिफॉर्म'],['Clean and properly maintained uniform','साफ़ और सुव्यवस्थित यूनिफॉर्म'],['Proper school shoes','सही स्कूल जूते'],['Proper socks','सही मोज़े'],['Belt and school ID card','बेल्ट और स्कूल पहचान पत्र'],['Neat and properly maintained hair','साफ़ और व्यवस्थित बाल'],['Overall neat and disciplined appearance','कुल मिलाकर साफ़-सुथरा और अनुशासित रूप']];
+const HI=[['Clean face and overall appearance','साफ़ चेहरा और कुल रूप'],['Clean nose and nasal hygiene','साफ़ नाक'],['Clean ears','साफ़ कान'],['Clean hands and fingers','साफ़ हाथ और उँगलियाँ'],['Properly trimmed and clean nails','कटे और साफ़ नाखून'],['Clean and properly maintained hair','साफ़ और व्यवस्थित बाल'],['Dental hygiene and clean teeth','दाँतों की सफ़ाई'],['Overall personal cleanliness','कुल व्यक्तिगत स्वच्छता']];
+const OPT=[['S','Satisfactory','सही'],['N','Needs Improvement','सुधार आवश्यक'],['A','Not Applicable','लागू नहीं']];
+const OL={S:'Satisfactory',N:'Needs Improvement',A:'N/A'};
+let me=null,ST=[],TT={},ATT={},UPD=[],TICKS=new Set(),SC={},DISC={},HYG={},VEH={},LEAD={},TESTS={},SPORTS={},LIT={},HK={},PEOPLE={},USERS=[],view='home',unsubs=[];
+const isAdmin=()=>me&&me.role==='admin';
+const ct=c=>({teacher:TDEF[c]||'',subject:'',time:'',...(TT[c]||{})});
+const dnm=s=>s.village&&!s.name.toLowerCase().includes('('+s.village.toLowerCase()+')')?`${s.name} (${s.village})`:s.name;
+const stu=c=>ST.filter(s=>s.cls===c);
+const fmt=d=>new Date(d+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+function toast(m,k){const e=document.createElement('div');e.textContent=m;if(k==='err')e.className='err';$('toast').appendChild(e);setTimeout(()=>e.remove(),k==='err'?7000:2600)}
+const EM={'permission-denied':'Not allowed. Ask the principal if this requires admin rights. / अनुमति नहीं है।','unavailable':'No connection. Saved on this device; it will sync automatically. / कनेक्शन नहीं है।'};
+const save=(col,id,data,ok)=>{setDoc(doc(db,col,id),data).catch(e=>toast((EM[e.code]||e.message)+' ['+col+']','err'));if(ok)toast(ok)};
+const del=(col,id)=>deleteDoc(doc(db,col,id)).catch(e=>toast(EM[e.code]||e.message,'err'));
+
+/* ---------- STUDENT PHOTOS (Compressed WebP/JPEG stored in 'student_photos' collection) ---------- */
+let PHOTOS={};
+const avHtml=(s,lg)=>{
+ if(!s)return '';
+ const p=PHOTOS[s.id]&&PHOTOS[s.id].dataUrl;
+ const ini=(s.name||'?').trim().slice(0,2).toUpperCase();
+ if(p)return `<img class="stu-av${lg?' stu-av-lg':''}" src="${p}" alt="${esc(s.name)}" data-zoom="${esc(s.id)}">`;
+ return `<span class="stu-av${lg?' stu-av-lg':''}">${esc(ini)}</span>`;
+};
+function hasPhoto(sid){
+ return !!(PHOTOS[sid]&&PHOTOS[sid].dataUrl);
+}
+async function changeStudentPhoto(sid,file){
+ if(!sid||!file||!isAdmin())return;
+ toast('Compressing & updating photo… / फोटो अपडेट हो रही है…');
+ const dataUrl=await compressPhoto(file,180,0.72);
+ const st0=ST.find(x=>x.id===sid)||{};
+ await setDoc(doc(db,'student_photos',sid),{
+  sid,
+  sname:st0.name||'',
+  cls:st0.cls||'',
+  dataUrl,
+  by:me.name,
+  email:me.email,
+  updatedAt:Date.now(),
+  t:Date.now()
+ });
+ toast('Photo updated ✓ / फोटो अपडेट हो गई');
+}
+async function deleteStudentPhoto(sid){
+ if(!sid||!isAdmin())return;
+ const st0=ST.find(x=>x.id===sid)||{};
+ const nm=dnm(st0)||sid;
+ if(!confirm(`Delete existing photo for ${nm}? / क्या ${nm} की फोटो हटाना चाहते हैं?`))return;
+ try{
+  await deleteDoc(doc(db,'student_photos',sid));
+  if(PHOTOS[sid]){const cp={...PHOTOS};delete cp[sid];PHOTOS=cp;}
+  toast('Photo deleted ✓ / फोटो हटा दी गई');
+  refresh();
+ }catch(err){
+  toast((EM[err.code]||err.message)+' [student_photos]','err');
+ }
+}
+const photoCtrl=s=>{
+ if(!isAdmin())return '';
+ const has=hasPhoto(s.id);
+ return `<label class="photo-btn" title="${has?'Change existing photo':'Upload photo'}">📷 ${has?'Change Photo':'Upload Photo'}<input type="file" accept="image/*" data-upphoto="${esc(s.id)}"></label>${has?`<button type="button" class="photo-del" data-delphoto="${esc(s.id)}" title="Delete existing photo">🗑 Delete Photo</button>`:''}`;
+};
+function compressPhoto(file,maxDim=180,qual=0.72){
+ return new Promise((resolve,reject)=>{
+  const r=new FileReader();
+  r.onerror=()=>reject(new Error('File read failed'));
+  r.onload=e=>{
+   const img=new Image();
+   img.onerror=()=>reject(new Error('Invalid image'));
+   img.onload=()=>{
+    const side=Math.min(img.width,img.height);
+    const sx=(img.width-side)/2,sy=(img.height-side)/2;
+    const c=document.createElement('canvas');
+    c.width=maxDim;c.height=maxDim;
+    const ctx=c.getContext('2d');
+    ctx.drawImage(img,sx,sy,side,side,0,0,maxDim,maxDim);
+    let out=c.toDataURL('image/webp',qual);
+    if(!out.startsWith('data:image/webp'))out=c.toDataURL('image/jpeg',qual);
+    resolve(out);
+   };
+   img.src=e.target.result;
+  };
+  r.readAsDataURL(file);
+ });
+}
+document.addEventListener('change',async e=>{
+ const sid=e.target.dataset&&e.target.dataset.upphoto;
+ if(!sid||!isAdmin())return;
+ const file=e.target.files&&e.target.files[0];
+ if(!file)return;
+ try{
+  await changeStudentPhoto(sid,file);
+ }catch(err){
+  toast((EM[err.code]||err.message)+' [student_photos]','err');
+ }finally{
+  e.target.value='';
+ }
+});
+document.addEventListener('click',e=>{
+ const delBtn=e.target.closest&&e.target.closest('[data-delphoto]');
+ const delId=delBtn&&delBtn.dataset.delphoto;
+ if(delId&&isAdmin()){
+  e.preventDefault();
+  e.stopPropagation();
+  deleteStudentPhoto(delId);
+  return;
+ }
+ const zoomId=e.target.dataset&&e.target.dataset.zoom;
+ if(zoomId&&PHOTOS[zoomId]&&PHOTOS[zoomId].dataUrl){
+  e.preventDefault();
+  e.stopPropagation();
+  const st0=ST.find(x=>x.id===zoomId)||{};
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px';
+  ov.innerHTML=`<img src="${PHOTOS[zoomId].dataUrl}" style="width:240px;height:240px;border-radius:18px;object-fit:cover;border:3px solid #fff"><div style="color:#fff;font-weight:700;margin-top:10px;font-size:17px">${esc(st0.name||'')}</div><div style="color:#ddd;font-size:13px;margin-top:4px">Tap anywhere to close</div>`;
+  ov.onclick=()=>ov.remove();
+  document.body.appendChild(ov);
+ }
+});
+
+/* ---------- sync status ---------- */
+const fl={};
+function sync(){const v=Object.values(fl),e=$('sync');let t,c;
+ if(v.some(x=>x.err)){t='Sync Error / सिंक त्रुटि';c='var(--bad)'}else if(!navigator.onLine){t='Offline / ऑफलाइन';c='var(--bad)'}
+ else if(v.some(x=>x.pend)){t='Syncing / सिंक हो रहा है';c='var(--ac)'}else if(v.length&&v.every(x=>x.cache)){t='Connecting / कनेक्ट हो रहा है';c='var(--ac)'}else{t='Connected / कनेक्टेड';c='var(--ok)'}
+ e.textContent='● '+t;e.style.color=c}
+addEventListener('online',sync);addEventListener('offline',sync);
+function listen(key,q,fn){unsubs.push(onSnapshot(q,{includeMetadataChanges:true},s=>{fl[key]={cache:s.metadata.fromCache,pend:s.metadata.hasPendingWrites};fn(s);sync();refresh()},e=>{fl[key]={err:1};sync();toast('Sync error ('+key+'): '+(e.code||e.message),'err')}))}
+const rows=s=>s.docs.map(d=>({id:d.id,...d.data()}));
+const map=s=>Object.fromEntries(s.docs.map(d=>[d.id,{id:d.id,...d.data()}]));
+function start(){
+ const d0=new Date();d0.setDate(d0.getDate()-95);const from=d0.toLocaleDateString('en-CA');
+ listen('students',collection(db,'students'),s=>{ST=rows(s).filter(x=>x.active!==false).sort((a,b)=>(a.ord||0)-(b.ord||0))});
+ listenSoft('student_photos',collection(db,'student_photos'),s=>{PHOTOS=map(s)});
+ listen('timetable',collection(db,'timetable'),s=>{TT=map(s)});
+ listen('attendance',query(collection(db,'attendance'),where('date','>=',from)),s=>{ATT=map(s)});
+ listen('updates',query(collection(db,'updates'),where('t','>=',Date.now()-1000*3600*24*120)),s=>{UPD=rows(s).sort((a,b)=>b.t-a.t).slice(0,300)});
+ listen('ticks',collection(db,'ticks'),s=>{TICKS=new Set(s.docs.map(d=>d.id))});
+ listen('scores',collection(db,'scores'),s=>{SC=map(s)});
+ listen('discipline',query(collection(db,'discipline'),where('date','>=',from)),s=>{DISC=map(s)});
+ listen('hygiene',isAdmin()?query(collection(db,'hygiene'),where('date','>=',from)):query(collection(db,'hygiene'),where('email','==',me.email)),s=>{HYG=map(s)});
+ listen('vehicles',collection(db,'vehicles'),s=>{VEH=map(s)});
+ listen('leadership',collection(db,'leadership'),s=>{LEAD=map(s)});
+ listen('tests',collection(db,'tests'),s=>{TESTS=map(s)});
+ listen('sports',collection(db,'sports'),s=>{SPORTS=map(s)});
+ listen('literacy',collection(db,'literacy'),s=>{LIT=map(s)});
+ listenSoft('housekeeping',collection(db,'housekeeping'),s=>{HK=map(s)});
+ if(isAdmin())listenSoft('people',collection(db,'people'),s=>{PEOPLE=map(s)});
+ if(isAdmin())listen('users',collection(db,'users'),s=>{USERS=rows(s)});
+ buildNav();go('home')}
+/* ---------- auth ---------- */
+getRedirectResult(auth).catch(e=>{if(e&&e.code!=='auth/no-auth-event')$('lerr').textContent='Sign-in failed: '+(e.code||e.message)});
+$('signin').onclick=()=>{
+ $('lerr').textContent='';
+ const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+ signInWithPopup(auth,p).catch(e=>{
+  if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){
+   signInWithRedirect(auth,p).catch(err=>{$('lerr').textContent='Sign-in failed: '+(err.code||err.message)});
+  }else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request'){
+   $('lerr').textContent='Sign-in failed: '+(e.code||e.message);
+  }
+ });
+};
+$('out').onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async u=>{
+ unsubs.forEach(f=>f());unsubs=[];me=null;$('app').hidden=true;$('login').hidden=!!u;
+ if(!u)return;const email=(u.email||'').toLowerCase();
+ try{if(email===SUPER_ADMIN)me={email,name:u.displayName||'Principal',role:'admin'};
+  else{const s=await getDoc(doc(db,'users',email));if(s.exists()&&s.data().active!==false)me={email,name:s.data().name||u.displayName||email,role:s.data().role||'teacher'}}}catch(e){$('login').hidden=false;$('lerr').textContent='Could not check access: '+(e.code||e.message);return}
+ if(!me){$('login').hidden=false;$('lerr').textContent='Access not granted for '+email+'. Ask the principal to add your Gmail in Admin. / प्रिंसिपल से अपना Gmail जुड़वाएँ।';signOut(auth);return}
+ $('who').textContent=me.name+' · '+(me.role==='admin'?'Admin / प्रशासक':'Teacher / शिक्षक');$('app').hidden=false;start()});
+/* ---------- navigation ---------- */
+const NAVS=[
+ ['home','🏠 Home / होम'],
+ ['sum','📊 Summary / सारांश'],
+ ['att','🧑‍🎓 Attendance / उपस्थिति'],
+ ['cc','✅ Class Checklist / चेकलिस्ट'],
+ ['disc','👔 Discipline / अनुशासन'],
+ ['rep','📊 Reports / रिपोर्ट'],
+ ['act','✅ Activities / गतिविधियाँ'],
+ ['asm','🎤 Assembly / सभा'],
+ ['ch','🏆 Class & House'],
+ ['hk','🧹 Cleaning / सफ़ाई'],
+ ['tr','🚌 Transport / वाहन'],
+ ['ld','🎖️ Leaders / नेतृत्व'],
+ ['tst','📝 Tests / परीक्षा'],
+ ['sp','🏅 Sports / खेल'],
+ ['lit','📖 Literacy / साक्षरता'],
+ ['upd','📋 Updates / अपडेट'],
+ ['tt','🕘 Timetable / समय सारणी'],
+ ['stu','👥 Students / विद्यार्थी'],
+ ['pho','📷 Photos / फोटो'],
+ ['adm','⚙️ Admin / प्रशासन']
+];
+function buildNav(){$('nav').innerHTML=NAVS.filter(n=>(n[0]!=='adm'&&n[0]!=='pho')||isAdmin()).map(n=>`<button data-v="${n[0]}">${n[1]}</button>`).join('')}
+$('nav').onclick=e=>{const v=e.target.dataset.v;if(v)go(v)};
+const VIEWS={home:vHome,sum:vSum,att:vAtt,cc:vCc,disc:vDisc,rep:vRep,act:vAct,asm:vAsm,ch:vCH,tr:vTr,hk:vHk,ld:vLd,tst:vTst,sp:vSp,lit:vLit,upd:vUpd,tt:vTT,stu:vStu,pho:vPho,adm:vAdm};
+const REFS={home:rHome,sum:rSum,att:rAtt,cc:rCc,disc:rDisc,rep:rRep,act:rAct,asm:rAsm,ch:rCH,tr:rTr,hk:rHk,ld:rLd,tst:rTst,sp:rSp,lit:rLit,upd:rUpd,tt:rTT,stu:rStu,pho:rPho,adm:rAdm};
+function go(v){view=v;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));(VIEWS[v]||vHome)();(REFS[v]||rHome)()}
+function refresh(){if(!me)return;if(REFS[view])REFS[view]()}
+const M=h=>{$('main').innerHTML=h};
+const sumS=o=>{const v=Object.values(o||{});return v.includes('N')?'N':v.includes('S')?'S':'A'};
+const houseOf=s=>s.house||((s.ord||0)%2===0?'wisdom':'courage');
+const houseLabel=h=>h==='wisdom'?'Wisdom House':'Courage House';
+
+/* ================= HOME ================= */
+function vHome(){M('<div id="hm"></div>')}
+function rHome(){const d=today(),ds=Object.values(DISC).filter(x=>x.date===d),hs=Object.values(HYG).filter(x=>x.date===d);
+ const done=CL.filter(c=>ATT[d+'_'+c]).length;
+ const un=ds.filter(x=>x.unif==='N').length,hn=hs.filter(x=>x.hyg==='N').length,fu=Object.values(DISC).filter(x=>x.follow&&x.parent!=='Informed').length;
+ const hy=isAdmin()?`<div class="stat"><b>${hs.length-hn}</b><span>Hygiene satisfactory / स्वच्छता सही</span></div><div class="stat"><b>${hn}</b><span>Hygiene needs improvement / सुधार आवश्यक</span></div>`:'';
+ $('hm').innerHTML=`<div class="card"><b>Today / आज: ${fmt(d)}</b><div class="stats" style="margin-top:8px"><div class="stat"><b>${done}/${CL.length}</b><span>Attendance done / उपस्थिति हुई</span></div><div class="stat"><b>${ds.length}</b><span>Students inspected / जाँचे गए</span></div><div class="stat"><b>${ds.length-un}</b><span>Uniform satisfactory / यूनिफॉर्म सही</span></div><div class="stat"><b>${un}</b><span>Uniform needs improvement / सुधार आवश्यक</span></div>${hy}<div class="stat"><b>${fu}</b><span>Follow-ups pending / फॉलो-अप बाकी</span></div></div></div>
+ <div class="card wrapx"><table><tr><th>Class / कक्षा</th><th>Class Teacher / कक्षा अध्यापक</th><th>Attendance / उपस्थिति</th><th>Inspected / जाँच</th><th>Uniform N / सुधार</th></tr>${CL.map(c=>{const a=ATT[d+'_'+c],t=ds.filter(x=>x.cls===c);return `<tr><td>${cl(c)}</td><td>${esc(ct(c).teacher)}</td><td>${a?`✅ ${a.present}/${a.present+a.absent}`:'⏳'}</td><td>${t.length}/${stu(c).length}</td><td>${t.filter(x=>x.unif==='N').length}</td></tr>`}).join('')}</table></div>`}
+
+/* ================= DAILY & PERIODIC SUMMARY DASHBOARD ================= */
+let sumPeriod='today';
+function datesForPeriod(p){
+ const t=today();
+ if(p==='today')return new Set([t]);
+ if(p==='yesterday')return new Set([shiftDate(-1)]);
+ const s=new Set(),days=p==='week'?7:30;
+ for(let i=0;i<days;i++)s.add(shiftDate(-i));
+ return s;
+}
+function vSum(){
+ M(`<div class="card noprint">
+  <div class="row" style="align-items:flex-end">
+   <div><label>Period / अवधि</label><select id="sp_per"><option value="today">Today / आज</option><option value="yesterday">Yesterday / कल</option><option value="week">This week (7d) / इस सप्ताह</option><option value="month">This month (30d) / इस माह</option></select></div>
+   <div><label>Specific date (optional) / तारीख</label><input type="date" id="sp_dt"></div>
+   <div><button class="go sec" id="sp_pr" style="margin-top:0">🖨 Print / PDF Report</button></div>
+  </div>
+ </div><div id="sp_out"></div>`);
+ $('sp_per').value=sumPeriod;
+ $('sp_per').onchange=()=>{sumPeriod=$('sp_per').value;$('sp_dt').value='';rSum()};
+ $('sp_dt').onchange=()=>{if($('sp_dt').value)sumPeriod='custom';rSum()};
+ $('sp_pr').onclick=()=>print();
+}
+function rSum(){
+ if(!$('sp_out'))return;
+ const cust=$('sp_dt')&&$('sp_dt').value;
+ const ds=cust?new Set([cust]):datesForPeriod(sumPeriod);
+ const attR=Object.values(ATT).filter(x=>ds.has(x.date));
+ const discR=Object.values(DISC).filter(x=>ds.has(x.date));
+ const hygR=Object.values(HYG).filter(x=>ds.has(x.date));
+ const pres=attR.reduce((a,b)=>a+(+b.present||0),0),abs=attR.reduce((a,b)=>a+(+b.absent||0),0),totA=pres+abs;
+ const attPct=totA?Math.round(100*pres/totA):0;
+ const unOK=discR.filter(x=>x.unif!=='N').length,unPct=discR.length?Math.round(100*unOK/discR.length):0;
+ const actDone=TICKS.size;
+ const absentNames=[];
+ attR.forEach(a=>(a.absentNames||[]).forEach(nm=>absentNames.push(`${nm} (${cl(a.cls)}, ${fmt(a.date)})`)));
+ const classRows=CL.map(c=>{
+  const cr=attR.filter(x=>x.cls===c);
+  const p=cr.reduce((a,b)=>a+(+b.present||0),0),ab=cr.reduce((a,b)=>a+(+b.absent||0),0),t=p+ab;
+  const pct=t?Math.round(100*p/t):null;
+  const dr=discR.filter(x=>x.cls===c);
+  const dPct=dr.length?Math.round(100*dr.filter(x=>x.unif!=='N').length/dr.length):null;
+  const reported=CL.length===0?false:cr.length>0;
+  return {c,teacher:ct(c).teacher,p,ab,t,pct,dPct,reported,unN:dr.filter(x=>x.unif==='N').length};
+ });
+ const bestAtt=[...classRows].filter(x=>x.pct!==null).sort((a,b)=>b.pct-a.pct)[0];
+ const needsDisc=[...classRows].filter(x=>x.dPct!==null).sort((a,b)=>a.dPct-b.dPct)[0];
+ const pendingRep=classRows.filter(x=>!x.reported);
+ const vilCounts={};
+ ST.forEach(s=>{const v=(s.village||'Unspecified').trim()||'Unspecified';vilCounts[v]=(vilCounts[v]||0)+1});
+ const topVil=Object.entries(vilCounts).sort((a,b)=>b[1]-a[1]);
+ const tCount=Object.values(TESTS).filter(x=>ds.has(x.date)).length;
+ const sCount=Object.values(SPORTS).filter(x=>ds.has(x.date)).length;
+ $('sp_out').innerHTML=`
+  <div class="card">
+   <b>Executive Summary (${cust?fmt(cust):$('sp_per').selectedOptions[0].text})</b>
+   <div class="stats" style="margin-top:8px">
+    <div class="stat"><b>${ST.length}</b><span>Active Students</span></div>
+    <div class="stat"><b>${totA?attPct+'%':'–'}</b><span>Attendance (${pres}/${totA})</span></div>
+    <div class="stat"><b>${discR.length?unPct+'%':'–'}</b><span>Uniform OK (${discR.length})</span></div>
+    <div class="stat"><b>${actDone}</b><span>Activities Ticked</span></div>
+    <div class="stat"><b>${tCount}</b><span>Tests Logged</span></div>
+    <div class="stat"><b>${sCount}</b><span>Sports Records</span></div>
+   </div>
+   <div class="priv" style="margin-top:10px">
+    ${bestAtt?`🏆 Best Attendance: <b>${cl(bestAtt.c)}</b> (${bestAtt.pct}%) · `:''}
+    ${needsDisc?`⚠️ Discipline Focus: <b>${cl(needsDisc.c)}</b> (${needsDisc.dPct}% OK) · `:''}
+    📋 Pending Class Reporting: <b>${pendingRep.length}</b> (${pendingRep.map(x=>x.c).join(', ')||'None'})
+   </div>
+  </div>
+  <div class="card wrapx">
+   <b>Class-wise Comparison & Reporting Status</b>
+   <table><tr><th>Class</th><th>Class Teacher</th><th>Attendance</th><th>Uniform OK</th><th>Status / Action</th></tr>
+   ${classRows.map(r=>{
+    const attn=(r.pct!==null&&r.pct<80)||(r.dPct!==null&&r.dPct<75);
+    return `<tr><td><b>${cl(r.c)}</b></td><td>${esc(r.teacher)}</td><td>${r.pct!==null?`${r.pct}% <span class="sub">(${r.p}/${r.t})</span>`:'<span class="sub">—</span>'}</td><td>${r.dPct!==null?`${r.dPct}% <span class="sub">(${r.unN} N)</span>`:'<span class="sub">—</span>'}</td><td>${r.reported?'<span class="badge ok">Reported</span>':'<span class="badge bad">Pending</span>'} ${attn?'<span class="badge bad">Attention</span>':''}</td></tr>`;
+   }).join('')}</table>
+  </div>
+  <div class="card">
+   <b>Absent Student List (${absentNames.length})</b>
+   <div class="sub" style="margin-top:4px">${absentNames.length?absentNames.map(esc).join(' · '):'No absences recorded in selected period.'}</div>
+  </div>
+  <div class="card">
+   <b>Village-wise Student Catchment (${topVil.length} villages/areas)</b>
+   <div class="sub" style="margin-top:6px">${topVil.map(([v,n])=>`<span class="badge" style="margin:2px">${esc(v)}: ${n}</span>`).join(' ')}</div>
+  </div>`;
+}
+
+/* ================= ATTENDANCE ================= */
+function vAtt(){M(`<div class="card"><div class="row"><div><label>Date / तारीख</label><input type="date" id="ad" value="${today()}"></div><div><label>Class / कक्षा</label><select id="ac">${CL.map(c=>`<option value="${c}">${cl(c)}</option>`).join('')}</select></div></div><div id="ai" class="sub" style="margin-top:8px"></div></div><div class="card" id="ar"></div>`);$('ad').onchange=$('ac').onchange=()=>{aSel='';rAtt()}}
+let aSel='';
+function rAtt(){const d=$('ad').value,c=$('ac').value,id=d+'_'+c,rec=ATT[id],t=ct(c),S0=stu(c);
+ $('ai').innerHTML=`${'Class Teacher / कक्षा अध्यापक'}: <b>${esc(t.teacher||'—')}</b>${t.subject?' · '+esc(t.subject):''}${t.time?' · '+esc(t.time):''}`;
+ const key=id+(rec?rec.t:'')+S0.length;if(aSel===key&&$('ar').children.length)return;aSel=key;
+ const lock=rec&&!isAdmin(),ab=new Set(rec?rec.absentIds:[]);
+ $('ar').innerHTML=(rec?`<div class="priv">Already recorded by ${esc(rec.takenBy)} · Present ${rec.present}, Absent ${rec.absent}. ${isAdmin()?'You can correct it below. / आप सुधार सकते हैं।':'Only the principal can change it. / केवल प्रिंसिपल बदल सकते हैं।'}</div>`:'')
+ +`<label>Tap ABSENT students / अनुपस्थित छात्र चुनें</label>`+S0.map(s=>`<label class="ck"><input type="checkbox" data-id="${s.id}" ${ab.has(s.id)?'checked':''} ${lock?'disabled':''}> ${avHtml(s)} <span>${esc(dnm(s))}</span></label>`).join('')
+ +`<div class="stats" style="margin-top:8px"><div class="stat"><b id="ap">0</b><span>Present / उपस्थित</span></div><div class="stat"><b id="aa">0</b><span>Absent / अनुपस्थित</span></div></div>`+(lock?'':'<button class="go" id="asave">Save attendance / उपस्थिति सुरक्षित करें</button>');
+ const calc=()=>{const n=document.querySelectorAll('#ar input:checked').length;$('ap').textContent=S0.length-n;$('aa').textContent=n};calc();
+ $('ar').onchange=calc;
+ const b=$('asave');if(b)b.onclick=()=>{if(!S0.length)return toast('No students in this class','err');const ch=[...document.querySelectorAll('#ar input:checked')].map(x=>x.dataset.id);
+  save('attendance',id,{date:d,cls:c,present:S0.length-ch.length,absent:ch.length,absentIds:ch,absentNames:ch.map(i=>dnm(ST.find(s=>s.id===i)||{name:i})),takenBy:me.name,takenByEmail:me.email,classTeacher:t.teacher,t:Date.now()},'Attendance saved ✓ / उपस्थिति सुरक्षित')}}
+
+/* ================= DISCIPLINE ================= */
+let dCur=null,dSel=null;
+function vDisc(){dSel=null;M(`<div class="card"><div class="row"><div><label>Date / तारीख</label><input type="date" id="dd" value="${today()}"></div><div><label>Class / कक्षा</label><select id="dc">${CL.map(c=>`<option value="${c}">${cl(c)}</option>`).join('')}</select></div></div><div class="sub" id="dsum" style="margin-top:8px"></div></div><div class="card"><div class="sl" id="dl"></div></div><div id="dform"></div>`);
+ $('dd').onchange=$('dc').onchange=()=>{dSel=null;$('dform').innerHTML='';rDisc()};
+ $('dl').onclick=e=>{const b=e.target.closest('button');if(b){dSel=b.dataset.id;openD()}}}
+function rDisc(){const d=$('dd').value,c=$('dc').value,S0=stu(c);let n=0;
+ $('dl').innerHTML=S0.map(s=>{const r=DISC[d+'_'+s.id];if(r)n++;return `<button data-id="${s.id}" class="${r?'done':''} ${dSel===s.id?'sel':''}" style="display:inline-flex;align-items:center;gap:7px">${avHtml(s)}<span>${r?(r.unif==='N'?'⚠️ ':'✅ '):''}${esc(dnm(s))}</span></button>`}).join('')||'<span class="sub">No students. Admin can add them in Students.</span>';
+ $('dsum').textContent=`Inspected / जाँचे गए: ${n}/${S0.length} · Class Teacher / कक्षा अध्यापक: ${ct(c).teacher}`}
+function opts(g,k,v){return `<div class="opt" data-g="${g}" data-k="${k}">${OPT.map(o=>`<button type="button" class="${o[0]} ${v===o[0]?'on':''}" data-v="${o[0]}">${o[1]}<br>${o[2]}</button>`).join('')}</div>`}
+function openD(){const d=$('dd').value,c=$('dc').value,s=ST.find(x=>x.id===dSel);if(!s)return;
+ const r=DISC[d+'_'+s.id],h=HYG[d+'_'+s.id],other=r&&r.email!==me.email&&!isAdmin();
+ dCur={u:{...(r&&r.u||{})},h:{...(h&&h.h||{})},rem:r?r.remarks||'':'',hrem:h?h.remarks||'':'',follow:!!(r&&r.follow),parent:r?r.parent||'Not needed':'Not needed'};
+ $('dform').innerHTML=`<div class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">${avHtml(s,true)}<div><b>${esc(dnm(s))}</b> · ${cl(c)}<div class="sub">Inspector / जाँचकर्ता: ${esc(me.name)}</div></div></div>${other?`<div class="priv">Already inspected by ${esc(r.by)}. Only the principal can change it. / पहले ही जाँच हो चुकी है।</div>`:''}
+ <h3>A. Uniform & Dress Code / यूनिफॉर्म और ड्रेस कोड</h3><button class="go sec" id="allU" type="button">All satisfactory / सब सही</button>${UI.map((x,i)=>`<label>${i+1}. ${x[0]} / ${x[1]}</label>${opts('u',i,dCur.u[i])}`).join('')}
+ <label>Remarks or suggestions / टिप्पणी या सुझाव</label><textarea id="drem" rows="2">${esc(dCur.rem)}</textarea>
+ <h3>B. Personal Hygiene & Cleanliness / व्यक्तिगत स्वच्छता</h3><div class="priv">🔒 Private. Visible only to you and the principal. Never discuss in front of others; speak to the child or parent privately and kindly. / निजी जानकारी। किसी के सामने चर्चा न करें; बच्चे या अभिभावक से अकेले में प्यार से बात करें।</div><button class="go sec" id="allH" type="button">All satisfactory / सब सही</button>${HI.map((x,i)=>`<label>${i+1}. ${x[0]} / ${x[1]}</label>${opts('h',i,dCur.h[i])}`).join('')}
+ <label>Private note / निजी नोट</label><textarea id="dhrem" rows="2">${esc(dCur.hrem)}</textarea>
+ <label class="ck"><input type="checkbox" id="dfu" ${dCur.follow?'checked':''}> Follow-up required / फॉलो-अप ज़रूरी</label>
+ <label>Parent communication / अभिभावक से बात</label><select id="dpa">${['Not needed','Pending','Informed'].map(x=>`<option ${dCur.parent===x?'selected':''}>${x}</option>`).join('')}</select>
+ ${other?'':'<button class="go" id="dsave" type="button">Save & next / सेव करें और अगला</button>'}</div>`;
+ const f=$('dform');f.onclick=e=>{const b=e.target.closest('.opt button');if(b){const g=b.parentNode.dataset.g,k=b.parentNode.dataset.k;dCur[g][k]=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
+  if(e.target.id==='allU'||e.target.id==='allH'){const g=e.target.id==='allU'?'u':'h';(g==='u'?UI:HI).forEach((_,i)=>dCur[g][i]='S');f.querySelectorAll(`.opt[data-g="${g}"]`).forEach(o=>o.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v==='S')))}
+  if(e.target.id==='dsave')saveD()};f.scrollIntoView({behavior:'smooth'})}
+function saveD(){const d=$('dd').value,c=$('dc').value,s=ST.find(x=>x.id===dSel);if(!s)return;const id=d+'_'+s.id;
+ const base={date:d,cls:c,sid:s.id,sname:s.name,by:me.name,email:me.email,t:Date.now()};
+ if(!Object.keys(dCur.u).length&&!Object.keys(dCur.h).length)return toast('Please mark at least one item / कम से कम एक बिंदु चुनें','err');
+ const old=DISC[id];if(old&&old.email!==me.email&&!isAdmin())return toast('Already inspected by another teacher','err');
+ const keepE=old&&isAdmin()&&old.email!==me.email?{by:old.by,email:old.email}:{};
+ save('discipline',id,{...base,...keepE,u:dCur.u,unif:sumS(dCur.u),remarks:$('drem').value.trim(),follow:$('dfu').checked,parent:$('dpa').value});
+ if(Object.keys(dCur.h).length){const o=HYG[id];save('hygiene',id,{...base,...(o&&isAdmin()&&o.email!==me.email?{by:o.by,email:o.email}:{}),h:dCur.h,hyg:sumS(dCur.h),remarks:$('dhrem').value.trim()})}
+ toast('Saved ✓ / सुरक्षित');const S0=stu(c),i=S0.findIndex(x=>x.id===s.id),nx=S0.slice(i+1).find(x=>!DISC[d+'_'+x.id])||S0.find(x=>!DISC[d+'_'+x.id]&&x.id!==s.id);
+ if(nx){dSel=nx.id;setTimeout(openD,150)}else{dSel=null;$('dform').innerHTML='<div class="card">All students in this class are inspected ✅ / इस कक्षा की सभी जाँच पूरी</div>'}}
+
+/* ================= REPORTS ================= */
+function vRep(){const ms=[0,1,2].map(k=>{const x=new Date();x.setDate(1);x.setMonth(x.getMonth()-k);return x.toLocaleDateString('en-CA').slice(0,7)});
+ M(`<div class="card noprint"><div class="row"><div><label>Month / माह</label><select id="rm">${ms.map(m=>`<option>${m}</option>`).join('')}</select></div><div><label>Class / कक्षा</label><select id="rc"><option value="">All / सभी</option>${CL.map(c=>`<option value="${c}">${cl(c)}</option>`).join('')}</select></div></div>
+ <div class="row"><div><label>Student / विद्यार्थी</label><input id="rs" placeholder="Search name"></div><div><label>Date / तारीख</label><input type="date" id="rd"></div></div>
+ <div class="row"><div><label>Uniform / यूनिफॉर्म</label><select id="ru"><option value="">All</option><option value="S">Satisfactory</option><option value="N">Needs Improvement</option></select></div>${isAdmin()?`<div><label>Hygiene / स्वच्छता</label><select id="rh"><option value="">All</option><option value="S">Satisfactory</option><option value="N">Needs Improvement</option></select></div>`:''}</div>
+ <label class="ck"><input type="checkbox" id="rn"> Needs improvement only / केवल सुधार आवश्यक</label><label class="ck"><input type="checkbox" id="rf"> Follow-up pending / फॉलो-अप बाकी</label>
+ <div class="row"><button class="go sec" id="rp">🖨 Print / प्रिंट</button>${isAdmin()?'<button class="go" id="rx">⬇ Excel/CSV</button>':''}</div></div><div id="rr"></div>`);
+ M2=['rm','rc','rs','rd','ru','rh','rn','rf'].map(i=>$(i)).filter(Boolean);M2.forEach(e=>e.oninput=rRep);$('rp').onclick=()=>print();if($('rx'))$('rx').onclick=exportCsv}
+let M2=[];
+function recs(){const m=$('rm').value,c=$('rc').value,q=$('rs').value.toLowerCase(),d=$('rd').value,u=$('ru').value,h=$('rh')?$('rh').value:'',n=$('rn').checked,f=$('rf').checked;
+ return Object.values(DISC).filter(x=>x.date.startsWith(m)&&(!c||x.cls===c)&&(!q||x.sname.toLowerCase().includes(q))&&(!d||x.date===d)).map(x=>({...x,hy:(HYG[x.id]||{}).hyg||''}))
+ .filter(x=>(!u||x.unif===u)&&(!h||x.hy===h)&&(!n||x.unif==='N'||x.hy==='N')&&(!f||(x.follow&&x.parent!=='Informed'))).sort((a,b)=>a.date<b.date?1:-1)}
+function rRep(){const R=recs(),per={},cls={};
+ R.forEach(x=>{const p=per[x.sid]||(per[x.sid]={n:x.sname,c:x.cls,days:0,u:0,h:0,f:0});p.days++;if(x.unif==='N')p.u++;if(x.hy==='N')p.h++;if(x.follow&&x.parent!=='Informed')p.f++;const k=cls[x.cls]||(cls[x.cls]={n:0,u:0,h:0});k.n++;if(x.unif==='N')k.u++;if(x.hy==='N')k.h++});
+ const ad=isAdmin(),P=Object.values(per).sort((a,b)=>(b.u+b.h)-(a.u+a.h));
+ $('rr').innerHTML=`<div class="card wrapx"><b>Class-wise discipline / कक्षा-वार अनुशासन</b><table><tr><th>Class</th><th>Inspected</th><th>Uniform OK %</th>${ad?'<th>Hygiene OK %</th>':''}</tr>${CL.filter(c=>cls[c]).map(c=>{const k=cls[c];return `<tr><td>${cl(c)}</td><td>${k.n}</td><td>${Math.round(100*(k.n-k.u)/k.n)}%</td>${ad?`<td>${Math.round(100*(k.n-k.h)/k.n)}%</td>`:''}</tr>`}).join('')||'<tr><td colspan="4">No records</td></tr>'}</table></div>
+ <div class="card wrapx"><b>Students / विद्यार्थी (repeat ≥3 ⚠️)</b><table><tr><th>Student</th><th>Class</th><th>Days</th><th>Uniform N</th>${ad?'<th>Hygiene N</th>':''}<th>Follow-up</th></tr>${P.map(p=>`<tr><td>${p.u+p.h>=3?'⚠️ ':''}${esc(p.n)}</td><td>${cl(p.c)}</td><td>${p.days}</td><td>${p.u}</td>${ad?`<td>${p.h}</td>`:''}<td>${p.f}</td></tr>`).join('')}</table></div>
+ <div class="card wrapx"><b>Records / रिकॉर्ड (${R.length})</b><table><tr><th>Date</th><th>Student</th><th>Uniform</th>${ad?'<th>Hygiene</th>':''}<th>Follow-up</th><th>By</th></tr>${R.slice(0,300).map(x=>`<tr><td>${x.date}</td><td>${esc(x.sname)}<br><span class="sub">${cl(x.cls)}</span></td><td>${OL[x.unif]||''}</td>${ad?`<td>${OL[x.hy]||''}</td>`:''}<td>${x.follow?(x.parent==='Informed'?'Done':'Pending'):'—'}</td><td>${esc(x.by)}</td></tr>`).join('')}</table></div>`}
+function exportCsv(){const R=recs(),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const L=[['Date','Class','Student','Uniform','Hygiene','Uniform remarks','Follow-up','Parent communication','Inspector'].map(q).join(',')];
+ R.forEach(x=>L.push([x.date,x.cls,x.sname,OL[x.unif]||'',OL[x.hy]||'',x.remarks||'',x.follow?'Yes':'No',x.parent||'',x.by].map(q).join(',')));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.join('\n')],{type:'text/csv;charset=utf-8'}));a.download='RBS_Discipline_'+$('rm').value+'.csv';a.click()}
+
+/* ================= ACTIVITIES ================= */
+const ap=(x,w,c)=>!x.s||(w==='pp'?x.s.includes(c[0]):x.s.includes(c));const opn=new Set();
+function vAct(){M(`<div class="card"><label>Section / विभाग</label><select id="aw">${Object.keys(W).map(k=>`<option value="${k}">${W[k][0]}</option>`).join('')}</select><label>Class / कक्षा</label><select id="acl"></select><div style="margin-top:12px"><div class="pb"><i id="apb" style="width:0"></i></div><div class="sub" id="apt"></div></div></div><div id="alist"></div>`);
+ const fc=()=>{$('acl').innerHTML=W[$('aw').value][1].map(c=>`<option value="${c}">${cl(c)}</option>`).join('')};fc();$('aw').onchange=()=>{fc();rAct()};$('acl').onchange=rAct;
+ $('alist').addEventListener('toggle',e=>{const k=$('aw').value+e.target.dataset.a;e.target.open?opn.add(k):opn.delete(k)},true);
+ $('alist').onchange=e=>{const id=e.target.dataset.id;if(!id)return;e.target.checked?save('ticks',id,{by:me.name,email:me.email,t:Date.now()}):del('ticks',id)}}
+function rAct(){const w=$('aw').value,c=$('acl').value;let tot=0,dn=0,h='';
+ P[w].forEach((A,a)=>{const its=A.items.map((x,i)=>({...x,i,id:`${w}_${c}_${a}_${i}`})).filter(x=>ap(x,w,c));if(!its.length)return;const d=its.filter(x=>TICKS.has(x.id)).length;tot+=its.length;dn+=d;
+  h+=`<details data-a="${a}" ${opn.has(w+a)?'open':''}><summary><span>${a+1}. ${esc(A.n)}${A.hi?' / '+esc(A.hi):''}</span><span class="sub">${d}/${its.length}</span></summary>`+its.map(x=>`<label class="ck" style="align-items:flex-start;padding:8px 0"><input type="checkbox" data-id="${x.id}" ${TICKS.has(x.id)?'checked':''}><span>${x.st?'★ ':''}<b>${esc(x.n)}${x.hi?' / '+esc(x.hi):''}</b>${x.how?`<br><small class="sub">${esc(x.how[0])}<br>${esc(x.how[1])}</small>`:''}${x.m?`<br><small class="sub">🧰 ${esc(x.m)}</small>`:''}</span></label>`).join('')+'</details>'});
+ $('alist').innerHTML=h;$('apb').style.width=(tot?dn/tot*100:0)+'%';$('apt').textContent=`${dn} of ${tot} activities done / ${tot} में से ${dn} पूरी`}
+
+/* ================= ASSEMBLY ================= */
+function vAsm(){M(`<div class="card"><b>House scoreboard / हाउस स्कोरबोर्ड</b><div class="stats" id="sb" style="margin-top:8px"></div><div class="sub" id="lead"></div></div><div class="card"><label>House / हाउस</label><select id="ah">${Object.keys(H).map(k=>`<option value="${k}">${H[k][0]}</option>`).join('')}</select></div><div class="card" id="sf" hidden></div><div id="al"></div>`);
+ $('ah').onchange=()=>{$('sf').hidden=true;rAsm()};
+ $('al').onchange=e=>{const id=e.target.dataset.held;if(id)e.target.checked?save('ticks','asm_'+id,{by:me.name,email:me.email,t:Date.now()}):del('ticks','asm_'+id)};
+ $('al').onclick=e=>{const id=e.target.dataset.sc;if(id)openS(id)};
+ $('sf').oninput=$('sf').onchange=calcT;
+ $('sf').onclick=e=>{if(e.target.id==='sx')$('sf').hidden=true;if(e.target.id==='ss')saveS(e.target.dataset.id)}}
+function rAsm(){const h=$('ah').value,st={};
+ for(const k in H){const s=Object.values(SC).filter(x=>x.h===k),n=s.length;st[k]={n,a:n?s.reduce((x,y)=>x+y.tot,0)/n:0,cr:n?s.reduce((x,y)=>x+y.c[1],0)/n:0}}
+ $('sb').innerHTML=Object.keys(H).map(k=>`<div class="stat"><span style="display:block">${H[k][0]}</span><b>${st[k].n?st[k].a.toFixed(1):'–'}</b><span>avg /50 · ${st[k].n}</span></div>`).join('');
+ const[a,b]=Object.keys(H);let Ld='No scores yet';if(st[a].n&&st[b].n){let e=st[a].a-st[b].a;if(Math.abs(e)<.005)e=st[a].cr-st[b].cr;Ld=Math.abs(e)<.005?'Tied':'Leading: '+H[e>0?a:b][0]}else if(st[a].n||st[b].n)Ld='Leading: '+H[st[a].n?a:b][0];
+ $('lead').textContent=Ld+' (higher average wins; tie → higher creativity)';
+ $('al').innerHTML=H[h][1].map(r=>{const[d,lc,th,cr,qz,wd]=r,id=h+'_'+d,sc=SC[id];return `<div class="item"><div class="meta"><span>${fmt(d)} · Class ${lc} leads</span><span>${sc?sc.tot+'/50':''}</span></div><b>${esc(th)}</b><details><summary style="min-height:38px;font-weight:400;font-size:13px">Creative item, quiz, word</summary><div style="font-size:14px;padding-bottom:8px">🎭 ${esc(cr)}<br>❓ ${esc(qz)}<br>📖 ${esc(wd)}</div></details><div style="display:flex;justify-content:space-between;align-items:center"><label class="ck" style="border:0"><input type="checkbox" data-held="${id}" ${TICKS.has('asm_'+id)?'checked':''}> Held / हुई</label><button class="chip" data-sc="${id}">${sc?'View score':'Score it'}</button></div></div>`}).join('')}
+function calcT(){let s=0;document.querySelectorAll('#sf [data-c]').forEach(i=>s+=Math.min(+i.max,Math.max(0,+i.value||0)));document.querySelectorAll('#sf [data-p]:checked').forEach(i=>s-=PN[+i.dataset.p][1]);$('tt').textContent=Math.max(0,s)}
+function openS(id){const[h,d]=id.split('_'),sc=SC[id],lock=sc&&!isAdmin();$('sf').hidden=false;
+ $('sf').innerHTML=`<b>${H[h][0]} · ${fmt(d)}</b>`+(sc?`<div class="sub">Scored by ${esc(sc.by)}${lock?' · locked / लॉक':''}</div>`:'')+CR.map(([n,m],i)=>`<label>${n} (max ${m})</label><input type="number" inputmode="numeric" min="0" max="${m}" data-c="${i}" value="${sc?sc.c[i]:''}" ${lock?'disabled':''}>`).join('')+'<label>Penalties</label>'+PN.map(([n],i)=>`<label class="ck" style="border:0"><input type="checkbox" data-p="${i}" ${sc&&sc.pn&&sc.pn[i]?'checked':''} ${lock?'disabled':''}>${n}</label>`).join('')+`<div class="stat" style="margin-top:8px"><b id="tt">0</b><span>Total out of 50</span></div>`+(lock?'':`<button class="go" id="ss" data-id="${id}">Save score</button>`)+'<button class="go sec" id="sx">Close</button>';calcT();$('sf').scrollIntoView({behavior:'smooth'})}
+function saveS(id){const[h,d]=id.split('_'),ins=[...document.querySelectorAll('#sf [data-c]')];if(ins.some(i=>i.value===''))return toast('Fill all six scores','err');
+ const c=ins.map((i,k)=>Math.min(CR[k][1],Math.max(0,Math.round(+i.value)))),pn=PN.map((_,i)=>!!document.querySelector(`#sf [data-p="${i}"]:checked`)),pen=pn.reduce((s,v,i)=>s+(v?PN[i][1]:0),0),tot=Math.max(0,c.reduce((x,y)=>x+y,0)-pen);
+ save('scores',id,{h,d,c,pn,tot,by:me.name,email:me.email,t:Date.now()},'Score saved ✓');$('sf').hidden=true}
+
+/* ================= CLASS & HOUSE COMPARISON + ROSTER MANAGEMENT ================= */
+let chTab='comp';
+function vCH(){
+ M(`<div class="tabs noprint">
+  <button class="chip ${chTab==='comp'?'on':''}" data-cht="comp">📊 Comparison & House Points</button>
+  <button class="chip ${chTab==='cls'?'on':''}" data-cht="cls">🏫 Class-wise List</button>
+  <button class="chip ${chTab==='hs'?'on':''}" data-cht="hs">🛡️ House-wise List</button>
+ </div><div id="ch_body"></div>`);
+ document.querySelectorAll('[data-cht]').forEach(b=>b.onclick=()=>{chTab=b.dataset.cht;vCH()});
+}
+function rCH(){
+ if(!$('ch_body'))return;
+ const hComp=Object.values(SPORTS).filter(x=>x.cat==='House Competition');
+ const pts={wisdom:0,courage:0};
+ hComp.forEach(x=>{if(x.house==='wisdom'||x.house==='courage')pts[x.house]+=(+x.points||0)});
+ if(chTab==='comp'){
+  const wCount=ST.filter(s=>houseOf(s)==='wisdom').length,cCount=ST.filter(s=>houseOf(s)==='courage').length;
+  $('ch_body').innerHTML=`
+   <div class="card"><b>House-wise Comparison & Competition Points</b>
+    <div class="stats" style="margin-top:8px">
+     <div class="stat"><b>${pts.wisdom}</b><span>Wisdom House Pts (${wCount} students)</span></div>
+     <div class="stat"><b>${pts.courage}</b><span>Courage House Pts (${cCount} students)</span></div>
+    </div>
+    <div class="sub" style="margin-top:8px">${pts.wisdom===pts.courage?'Houses are tied on competition points.':(pts.wisdom>pts.courage?'Leading: Wisdom House':'Leading: Courage House')} · Log competition points anytime under <b>Sports → House Competition</b>.</div>
+   </div>
+   <div class="card wrapx"><b>Class-wise Comparison</b><table><tr><th>Class</th><th>Students</th><th>Wisdom</th><th>Courage</th><th>Last Att %</th><th>Uniform OK %</th></tr>
+   ${CL.map(c=>{
+    const stC=stu(c),w=stC.filter(s=>houseOf(s)==='wisdom').length,cg=stC.length-w;
+    const atList=Object.values(ATT).filter(x=>x.cls===c).sort((a,b)=>b.date.localeCompare(a.date));
+    const la=atList[0],apct=la&&(la.present+la.absent)?Math.round(100*la.present/(la.present+la.absent))+'%':'–';
+    const dr=Object.values(DISC).filter(x=>x.cls===c);
+    const upct=dr.length?Math.round(100*dr.filter(x=>x.unif!=='N').length/dr.length)+'%':'–';
+    return `<tr><td><b>${cl(c)}</b></td><td>${stC.length}</td><td>${w}</td><td>${cg}</td><td>${apct}</td><td>${upct}</td></tr>`;
+   }).join('')}</table></div>`;
+ }else if(chTab==='cls'){
+  $('ch_body').innerHTML=`<div class="card"><label>Select Class</label><select id="ch_c">${CL.map(c=>`<option value="${c}">${cl(c)}</option>`).join('')}</select>
+   ${isAdmin()?`<div class="row"><div><label>Add Student Name</label><input id="ch_cn"></div><div><label>Village</label><input id="ch_cv"></div><div><label>House</label><select id="ch_ch"><option value="wisdom">Wisdom House</option><option value="courage">Courage House</option></select></div></div><button class="go" id="ch_cadd">Add to Class</button>`:''}
+  </div><div class="card" id="ch_clist"></div>`;
+  const paint=()=>{const c=$('ch_c').value,list=stu(c);$('ch_clist').innerHTML=`<b>${cl(c)} (${list.length} students)</b>`+list.map((s,i)=>`<div class="ck">${i+1}. ${esc(dnm(s))} <span class="badge ${houseOf(s)}">${houseOf(s)==='wisdom'?'Wisdom':'Courage'}</span>${isAdmin()?`<button class="chip" style="margin-left:auto;min-height:30px" data-crm="${s.id}">Remove</button>`:''}</div>`).join('')};
+  $('ch_c').onchange=paint;paint();
+  if($('ch_cadd'))$('ch_cadd').onclick=()=>{const nm=$('ch_cn').value.trim();if(!nm)return toast('Enter student name','err');const id='s_'+Date.now();save('students',id,{name:nm,village:$('ch_cv').value.trim(),cls:$('ch_c').value,house:$('ch_ch').value,active:true,ord:9000+Date.now()%100000},'Added to class ✓');$('ch_cn').value=$('ch_cv').value='';setTimeout(paint,200)};
+  $('ch_clist').onclick=e=>{const id=e.target.dataset.crm;if(id&&confirm('Remove student from list?')){const{id:_i,...rest}=ST.find(x=>x.id===id);save('students',id,{...rest,active:false},'Removed ✓');setTimeout(paint,200)}};
+ }else{
+  $('ch_body').innerHTML=`<div class="card"><label>Select House</label><select id="ch_h"><option value="wisdom">Wisdom House</option><option value="courage">Courage House</option></select>
+   ${isAdmin()?`<div class="row"><div><label>Student Name</label><input id="ch_hn"></div><div><label>Class</label><select id="ch_hc">${CL.map(c=>`<option value="${c}">${cl(c)}</option>`).join('')}</select></div><div><label>Village</label><input id="ch_hv"></div></div><button class="go" id="ch_hadd">Add to House</button>`:''}
+  </div><div class="card" id="ch_hlist"></div>`;
+  const paint=()=>{const h=$('ch_h').value,list=ST.filter(s=>houseOf(s)===h);$('ch_hlist').innerHTML=`<b>${houseLabel(h)} (${list.length} students)</b>`+list.map((s,i)=>`<div class="ck">${i+1}. ${esc(dnm(s))} <span class="badge">${cl(s.cls)}</span>${isAdmin()?`<button class="chip" style="margin-left:auto;min-height:30px" data-hrm="${s.id}">Remove</button>`:''}</div>`).join('')};
+  $('ch_h').onchange=paint;paint();
+  if($('ch_hadd'))$('ch_hadd').onclick=()=>{const nm=$('ch_hn').value.trim();if(!nm)return toast('Enter student name','err');const id='s_'+Date.now();save('students',id,{name:nm,village:$('ch_hv').value.trim(),cls:$('ch_hc').value,house:$('ch_h').value,active:true,ord:9000+Date.now()%100000},'Added to house ✓');$('ch_hn').value=$('ch_hv').value='';setTimeout(paint,200)};
+  $('ch_hlist').onclick=e=>{const id=e.target.dataset.hrm;if(id&&confirm('Remove student from list?')){const{id:_i,...rest}=ST.find(x=>x.id===id);save('students',id,{...rest,active:false},'Removed ✓');setTimeout(paint,200)}};
+ }
+}
+
+/* ================= NEW: Hindi helper, soft listeners, shared small tools ================= */
+const HD={tata:'टाटा',bus:'बस',magic:'मैजिक',force:'फोर्स',cruiser:'क्रूज़र',xylo:'जाइलो',van:'वैन',auto:'ऑटो',tempo:'टेम्पो',traveller:'ट्रैवलर',tractor:'ट्रैक्टर',jeep:'जीप',bolero:'बोलेरो',eeco:'ईको',eco:'ईको',omni:'ओमनी',ertiga:'अर्टिगा',scorpio:'स्कॉर्पियो',mahindra:'महिंद्रा',ashok:'अशोक',leyland:'लेलैंड',school:'स्कूल',
+ram:'राम',shyam:'श्याम',mohan:'मोहन',ramesh:'रमेश',suresh:'सुरेश',mahesh:'महेश',rakesh:'राकेश',rajesh:'राजेश',dinesh:'दिनेश',mukesh:'मुकेश',sunil:'सुनील',anil:'अनिल',vijay:'विजय',vinod:'विनोद',ajay:'अजय',sanjay:'संजय',santosh:'संतोष',manoj:'मनोज',pawan:'पवन',deepak:'दीपक',kailash:'कैलाश',bhagwan:'भगवान',govind:'गोविंद',hari:'हरि',gopal:'गोपाल',krishna:'कृष्ण',ankit:'अंकित',amit:'अमित',rahul:'राहुल',rohit:'रोहित',sachin:'सचिन',sandeep:'संदीप',prakash:'प्रकाश',mangal:'मंगल',lakhan:'लखन',raju:'राजू',lal:'लाल',khan:'खान',bharat:'भारत',sunita:'सुनीता',salim:'सलीम',dilip:'दिलीप',geeta:'गीता',sita:'सीता',radha:'राधा',kishan:'किशन',ramlal:'रामलाल',mahendra:'महेंद्र',surendra:'सुरेंद्र',narendra:'नरेंद्र',jitendra:'जितेंद्र',devendra:'देवेंद्र',shivam:'शिवम',babulal:'बाबूलाल',ramprasad:'रामप्रसाद',
+kumar:'कुमार',singh:'सिंह',patel:'पटेल',sharma:'शर्मा',verma:'वर्मा',yadav:'यादव',gupta:'गुप्ता',jain:'जैन',thakur:'ठाकुर',rajput:'राजपूत',lodhi:'लोधी',dhanak:'धानक',kushwaha:'कुशवाहा',kushwah:'कुशवाह',meena:'मीणा',ahirwar:'अहिरवार',kahar:'कहार',shilpi:'शिल्पी',rajak:'रजक',vishwakarma:'विश्वकर्मा',chauhan:'चौहान',chouhan:'चौहान',mehra:'मेहरा',dhakad:'धाकड़',sarathe:'सराठे',parihar:'परिहार',adivasi:'आदिवासी',sir:'सर',madam:'मैडम',mr:'श्री',mrs:'श्रीमती',
+colony:'कॉलोनी',chargaon:'चारगाँव',utiyan:'उटियान',mokalwada:'मोकलवाड़ा',ghurela:'घुरेला',salaiya:'सलैया',pithanpur:'पिठनपुर',bans:'बाँस',pipariya:'पिपरिया',samanapur:'समनापुर',samnapur:'समनापुर',jagir:'जागीर',berkhedi:'बेरखेड़ी',kachi:'कच्ची',mankapur:'मानकपुर',jatanpur:'जतनपुर',mehragaon:'मेहरागाँव',utiya:'उटिया',bareli:'बरेली',badi:'बड़ी',bhopal:'भोपाल',raisen:'रायसेन'};
+const _VW=[['aa','आ','ा'],['ai','ऐ','ै'],['au','औ','ौ'],['ee','ई','ी'],['oo','ऊ','ू'],['ou','औ','ौ'],['a','अ',''],['i','इ','ि'],['u','उ','ु'],['e','ए','े'],['o','ओ','ो']];
+const _CW=[['chh','छ'],['ksh','क्ष'],['kh','ख'],['gh','घ'],['ch','च'],['jh','झ'],['th','थ'],['dh','ध'],['ph','फ'],['bh','भ'],['sh','श'],['k','क'],['g','ग'],['c','क'],['j','ज'],['t','त'],['d','द'],['n','न'],['p','प'],['f','फ'],['b','ब'],['m','म'],['y','य'],['r','र'],['l','ल'],['v','व'],['w','व'],['s','स'],['h','ह'],['z','ज़'],['q','क'],['x','क्स']];
+function hiWord(w){
+ const lw=w.toLowerCase();if(!lw)return '';if(HD[lw])return HD[lw];
+ const isV=ch=>'aeiou'.includes(ch);let out='',i=0,pc=false;
+ while(i<lw.length){
+  const v=_VW.find(x=>lw.startsWith(x[0],i));
+  if(v){const last=i+v[0].length>=lw.length;
+   if(pc){let s=v[2];if(last&&v[0]==='a')s='ा';else if(last&&v[0]==='i')s='ी';else if(last&&v[0]==='u')s='ू';out+=s}else out+=v[1];
+   pc=false;i+=v[0].length;continue}
+  const c=_CW.find(x=>lw.startsWith(x[0],i));
+  if(c){const nx=lw[i+c[0].length];
+   if((c[0]==='n'||c[0]==='m')&&!pc&&out&&nx&&!isV(nx)&&nx!=='h'){out+='ं';i+=1;pc=false;continue}
+   if(pc)out+='्';out+=c[1];pc=true;i+=c[0].length;continue}
+  out+=w[i];i++;pc=false}
+ return out}
+const toHi=s=>String(s||'').split(/([^A-Za-z]+)/).map((p,i)=>i%2?p:hiWord(p)).join('');
+/* typing English in a box fills the Hindi box next to it (until the Hindi box is typed in by hand) */
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.pair;if(!k)return;
+ if(t.dataset.role==='en'){const h=document.querySelector(`[data-pair="${k}"][data-role="hi"]`);if(h&&!h.dataset.man)h.value=toHi(t.value)}
+ else if(t.dataset.role==='hi')t.dataset.man=t.value?'1':''});
+/* listener for the new collections: if Firestore rules are not updated yet, show one clear message instead of a sync error */
+function listenSoft(key,q,fn){unsubs.push(onSnapshot(q,s=>{fn(s);refresh()},e=>{console.warn(key,e);if(!listenSoft.w){listenSoft.w=1;toast('"'+key+'": Firestore rules need updating / फ़ायरस्टोर रूल्स अपडेट करें','err')}}))}
+const addD=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return x.toLocaleDateString('en-CA')};
+const dayDiff=(a,b)=>Math.round((new Date(a+'T00:00:00')-new Date(b+'T00:00:00'))/864e5);
+
+/* ================= NEW: SCHOOL CLEANING & HOUSEKEEPING ================= */
+const DEF_HK=[
+ {id:'room',en:'Classroom sweeping & mopping',hi:'कक्षा में झाड़ू-पोछा',f:'daily'},
+ {id:'dustbin',en:'Empty the dustbins',hi:'कूड़ेदान खाली करना',f:'daily'},
+ {id:'marker',en:'Check marker pens & ink',hi:'मार्कर और स्याही जाँचना',f:'daily'},
+ {id:'watercan',en:'Fill water can, container & dispenser',hi:'पानी की केन, बर्तन और डिस्पेंसर भरना',f:'daily'},
+ {id:'cobweb',en:'Remove spider webs',hi:'मकड़ी के जाले हटाना',f:'weekly'},
+ {id:'board',en:'Clean whiteboard & green board',hi:'व्हाइटबोर्ड और ग्रीनबोर्ड साफ़ करना',f:'weekly'},
+ {id:'washroom',en:'Washroom cleaning',hi:'शौचालय की सफ़ाई',f:'weekly'},
+ {id:'tap',en:'Water tap area cleaning',hi:'नल वाली जगह की सफ़ाई',f:'weekly'},
+ {id:'desk',en:'Dust desks, benches & shelves',hi:'डेस्क, बेंच और अलमारी की धूल साफ़ करना',f:'weekly'},
+ {id:'ground',en:'Playground & corridor cleaning',hi:'मैदान और गलियारे की सफ़ाई',f:'weekly'},
+ {id:'fan',en:'Clean fans & switch boards',hi:'पंखे और स्विच बोर्ड की सफ़ाई',f:'fortnightly'},
+ {id:'window',en:'Clean windows & doors',hi:'खिड़की-दरवाज़े साफ़ करना',f:'fortnightly'},
+ {id:'tank',en:'Clean drinking-water tank',hi:'पीने के पानी की टंकी की सफ़ाई',f:'fortnightly'},
+ {id:'firstaid',en:'First-aid box & fire bucket check',hi:'प्राथमिक उपचार बॉक्स और आग की बाल्टी जाँच',f:'fortnightly'}
+];
+const HKF={daily:['Daily','रोज़',1],weekly:['Weekly','साप्ताहिक',7],fortnightly:['Fortnightly','हर 2 सप्ताह',14]};
+const hkTasks=()=>HK._tasks&&Array.isArray(HK._tasks.items)?HK._tasks.items:DEF_HK;
+const hkSave=(items,msg)=>save('housekeeping','_tasks',{items,by:me.name,t:Date.now()},msg);
+const hkOpen=new Set();
+function vHk(){
+ M(`<div class="card"><b>🧹 School Cleaning & Housekeeping / विद्यालय सफ़ाई एवं रखरखाव</b>
+  <div class="sub">Tick a job when it is done. Pick any date to record or check another day. / काम पूरा होने पर टिक करें। किसी भी तारीख का रिकॉर्ड भर या देख सकते हैं।</div>
+  <div class="row"><div><label>Date / तारीख</label><input type="date" id="hk_d" value="${today()}"></div>
+  <div><label>Show / दिखाएँ</label><select id="hk_f"><option value="all">All / सभी</option>${Object.keys(HKF).map(k=>`<option value="${k}">${HKF[k][0]} / ${HKF[k][1]}</option>`).join('')}</select></div></div>
+  <label class="ck"><input type="checkbox" id="hk_due"> Pending only / केवल बाकी काम</label>
+  <div class="stats" id="hk_sum" style="margin-top:8px"></div></div>
+  <div id="hk_list"></div>
+  ${isAdmin()?`<div class="card"><b>➕ Add a job / नया काम जोड़ें</b>
+   <label>Job name (English)</label><input id="hk_en" placeholder="e.g., Clean library shelves">
+   <label>काम का नाम (हिंदी)</label><input id="hk_hi" placeholder="हिंदी में लिखें">
+   <label>How often / कितनी बार</label><select id="hk_fr">${Object.keys(HKF).map(k=>`<option value="${k}">${HKF[k][0]} / ${HKF[k][1]}</option>`).join('')}</select>
+   <button class="go" id="hk_add">Add job / काम जोड़ें</button>
+   <button class="go sec" id="hk_reset">Reset to default list / डिफ़ॉल्ट सूची</button></div>`:''}`);
+ $('hk_d').onchange=$('hk_f').onchange=$('hk_due').onchange=rHk;
+ $('hk_list').addEventListener('toggle',e=>{const k=e.target.dataset.k;if(k)e.target.open?hkOpen.add(k):hkOpen.delete(k)},true);
+ $('hk_list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=$('hk_d').value||today(),d=b.dataset;
+  if(d.done)save('housekeeping',d.done+'_'+D,{task:d.done,date:D,by:me.name,email:me.email,t:Date.now()},'Marked done ✓ / हो गया');
+  else if(d.undo)del('housekeeping',d.undo+'_'+D);
+  else if(d.hksave){const g=f=>document.querySelector(`[data-hk="${d.hksave}"][data-f="${f}"]`).value.trim();if(!g('en'))return toast('Enter job name','err');
+   hkSave(hkTasks().map(t=>t.id===d.hksave?{...t,en:g('en'),hi:g('hi'),f:g('f')}:t),'Job updated ✓')}
+  else if(d.hkdel){if(confirm('Remove this job from the list? Old records stay. / इस काम को सूची से हटाएँ? पुराने रिकॉर्ड रहेंगे।'))hkSave(hkTasks().filter(t=>t.id!==d.hkdel),'Job removed ✓')}};
+ if($('hk_add'))$('hk_add').onclick=()=>{const en=$('hk_en').value.trim();if(!en)return toast('Enter job name','err');
+  hkSave([...hkTasks(),{id:'hk'+Date.now(),en,hi:$('hk_hi').value.trim(),f:$('hk_fr').value}],'Job added ✓');$('hk_en').value=$('hk_hi').value=''};
+ if($('hk_reset'))$('hk_reset').onclick=()=>{if(confirm('Replace the list with the default jobs? / सूची को डिफ़ॉल्ट काम से बदलें?'))hkSave(DEF_HK,'Default list restored ✓')};
+}
+function rHk(){
+ const L=$('hk_list');if(!L)return;
+ if(L.contains(document.activeElement)&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+ const D=$('hk_d').value||today(),F=$('hk_f').value,P=$('hk_due').checked,logs={};
+ Object.values(HK).forEach(x=>{if(x.task&&x.date)(logs[x.task]=logs[x.task]||[]).push(x.date)});
+ let tot=0,dn=0;
+ const cards=hkTasks().filter(t=>F==='all'||t.f===F).map(t=>{
+  const fq=HKF[t.f]||HKF.daily,ds=(logs[t.id]||[]).sort(),up=ds.filter(x=>x<=D),last=up.length?up[up.length-1]:'',gap=last?dayDiff(D,last):0;
+  const onDay=ds.includes(D),ok=t.f==='daily'?onDay:!!last&&gap<fq[2];
+  tot++;if(ok)dn++;if(P&&ok)return '';
+  const st=ok?`<span class="badge ok">✅ Done / हो गया${last&&t.f!=='daily'?' · '+fmt(last):''}</span>`:`<span class="badge bad">⏳ Due / बाकी</span>`;
+  const note=ok?(t.f==='daily'?'':`Next due / अगली बार: <b>${fmt(addD(last,fq[2]))}</b>`):(last?`Last done / पिछली बार: <b>${fmt(last)}</b> (${gap} days ago / दिन पहले)`:'Not recorded yet / अभी तक दर्ज नहीं');
+  return `<div class="item"><div class="meta"><b>${esc(t.en)}${t.hi?'<br>'+esc(t.hi):''}</b><span class="badge">${fq[0]} / ${fq[1]}</span></div>
+   <div style="margin-top:6px">${st} <span class="sub">${note}</span></div>
+   <button class="go ${onDay?'sec':''}" style="min-height:44px" ${onDay?`data-undo="${t.id}"`:`data-done="${t.id}"`}>${onDay?'Undo for this date / वापस लें':'Mark done on this date / हो गया'}</button>
+   <details data-k="${t.id}" ${hkOpen.has(t.id)?'open':''} style="margin-top:6px"><summary style="min-height:36px;font-size:13px;font-weight:400">History${isAdmin()?' & edit':''} / इतिहास${isAdmin()?' और बदलाव':''}</summary>
+    <div class="sub">${ds.length?ds.slice(-6).reverse().map(fmt).join(' · '):'No records / कोई रिकॉर्ड नहीं'}</div>
+    ${isAdmin()?`<label>Name (English)</label><input data-hk="${t.id}" data-f="en" value="${esc(t.en)}"><label>नाम (हिंदी)</label><input data-hk="${t.id}" data-f="hi" value="${esc(t.hi||'')}"><label>How often / कितनी बार</label><select data-hk="${t.id}" data-f="f">${Object.keys(HKF).map(k=>`<option value="${k}" ${t.f===k?'selected':''}>${HKF[k][0]} / ${HKF[k][1]}</option>`).join('')}</select>
+    <div class="row"><button class="go" data-hksave="${t.id}">Save / सेव</button><button class="go sec" style="color:var(--bad)" data-hkdel="${t.id}">Remove / हटाएँ</button></div>`:''}</details></div>`}).join('');
+ $('hk_sum').innerHTML=`<div class="stat"><b>${dn}/${tot}</b><span>Done / पूरे</span></div><div class="stat"><b>${tot-dn}</b><span>Pending / बाकी</span></div>`;
+ L.innerHTML=cards||'<div class="card sub">Nothing to show / कुछ नहीं</div>';
+}
+
+/* ================= NEW: DAILY TEACHING CHECKLIST (saved in the existing "ticks" collection, no rules change) ================= */
+const CC=[
+ {t:'🔔 Start of Class / कक्षा की शुरुआत',c:'#1565c0',i:[['Greet, settle the class, take attendance','अभिवादन, कक्षा शांत करें, उपस्थिति लें'],['Revise yesterday\'s summary','कल का सारांश दोहराएँ'],['Check homework, note who didn\'t do it','गृहकार्य जाँचें, न करने वालों को नोट करें']]},
+ {t:'📖 New Topic / नया टॉपिक',c:'#6a1b9a',i:[['Ask 2-3 warm-up questions','2-3 प्रश्न पूछें'],['Give an overview of what we will learn','आज क्या सीखेंगे, बताएँ'],['Write topic and goal on the board','बोर्ड पर टॉपिक और लक्ष्य लिखें']]},
+ {t:'🎯 During Teaching / पढ़ाते समय',c:'#e65100',i:[['Students read the chapter aloud, turn by turn','बच्चे बारी-बारी से पाठ पढ़ें'],['Explain tough words with meaning and example','कठिन शब्दों का अर्थ और उदाहरण दें'],['Use real-life examples','रोज़मर्रा के उदाहरण दें'],['Ask random questions to check attention','ध्यान जाँचने के लिए अचानक प्रश्न पूछें'],['Include all students, not just toppers','सिर्फ टॉपर्स नहीं, सभी को शामिल करें'],['Do one small activity (pair, group, role-play)','एक छोटी गतिविधि कराएँ']]},
+ {t:'😄 Mood and Energy / माहौल और ऊर्जा',c:'#2e7d32',i:[['Crack a clean, light joke','हल्का साफ़ चुटकुला सुनाएँ'],['2-min stand up / hands up break','2 मिनट स्ट्रेच या हैंड्स-अप']]},
+ {t:'🏁 End of Class / कक्षा का अंत',c:'#00838f',i:[['2-min summary of everything taught','2 मिनट में पूरे पाठ का सारांश'],['Ask 2 quick questions to check understanding','समझ जाँचने के 2 प्रश्न'],['Give clear, short homework for tomorrow','कल का स्पष्ट, छोटा गृहकार्य दें']]},
+ {t:'⭐ Golden Rules / सुनहरे नियम',c:'#c62828',i:[['Praise in public, correct in private','प्रशंसा सबके सामने, सुधार अकेले में'],['Never scold or laugh at a wrong answer','गलत उत्तर पर डाँटें या हँसें नहीं'],['Support slow learners and back-benchers','कमज़ोर और पीछे बैठने वाले बच्चों पर ध्यान दें'],['Start and finish on time','समय पर शुरू और खत्म करें'],['Keep the board neat, writing readable','बोर्ड साफ़, लिखावट स्पष्ट'],['Follow up on absent students','अनुपस्थित बच्चों का फॉलो-अप करें'],['Keep mobile phones away','मोबाइल दूर रखें']]}
+];
+const CC_FLOW=[['Revision','दोहराव',5],['Questions & overview','प्रश्न और रूपरेखा',5],['Reading & tough words','पाठन और कठिन शब्द',10],['Teaching','शिक्षण',12],['Stand-up break','स्ट्रेच ब्रेक',2],['Summary & homework','सारांश और गृहकार्य',6]];
+const CC_N=CC.reduce((n,s)=>n+s.i.length,0);
+const ccSlug=()=>me.email.replace(/[^a-z0-9]/gi,'-').toLowerCase();
+const ccPre=()=>`cc_${$('cc_d').value}_${$('cc_c').value}_p${$('cc_p').value}_${ccSlug()}_`;
+function vCc(){
+ M(`<div class="card"><b>✅ RBS Daily Teaching Checklist</b><div class="sub">कक्षा की सफलता के 10 कदम · Steps to a Great Class. Tick each step after you finish it in your period. / अपने पीरियड में हर कदम पूरा होने पर टिक करें।</div>
+  <div class="row"><div><label>Date / तारीख</label><input type="date" id="cc_d" value="${today()}"></div><div><label>Class / कक्षा</label><select id="cc_c">${CL.map(c=>`<option value="${c}">${cl(c)}</option>`).join('')}</select></div><div><label>Period / पीरियड</label><select id="cc_p">${[1,2,3,4,5,6,7,8].map(n=>`<option>${n}</option>`).join('')}</select></div></div>
+  <div style="margin-top:10px"><div class="pb"><i id="cc_pb" style="width:0"></i></div><div class="sub" id="cc_pt"></div></div></div>
+  <div id="cc_list"></div>
+  <div class="card"><b>⏱ 40-min Flow / 40 मिनट का क्रम</b><div class="stats" style="margin-top:8px">${CC_FLOW.map(f=>`<div class="stat"><b>${f[2]} min</b><span>${f[0]}<br>${f[1]}</span></div>`).join('')}</div></div>
+  <div class="card"><b>📋 Checklists filled on this date / इस तारीख को भरी गई चेकलिस्ट</b><div id="cc_sum" class="sub" style="margin-top:6px"></div></div>`);
+ $('cc_d').onchange=$('cc_c').onchange=$('cc_p').onchange=rCc;
+ $('cc_list').onchange=e=>{const i=e.target.dataset.cc;if(i==null)return;const id=ccPre()+i;e.target.checked?save('ticks',id,{by:me.name,email:me.email,t:Date.now()}):del('ticks',id)};
+ $('cc_list').onclick=e=>{if(e.target.id!=='cc_reset')return;if(!confirm('Clear all ticks for this class and period? / इस कक्षा और पीरियड की सभी टिक हटाएँ?'))return;const p=ccPre();for(let i=0;i<CC_N;i++)if(TICKS.has(p+i))del('ticks',p+i)};
+}
+function rCc(){
+ if(!$('cc_list'))return;
+ const p=ccPre();let k=0,dn=0;
+ $('cc_list').innerHTML=CC.map(s=>`<div class="card" style="border-left:5px solid ${s.c}"><b>${s.t}</b>${s.i.map(x=>{const i=k++,on=TICKS.has(p+i);if(on)dn++;return `<label class="ck" style="align-items:flex-start;padding:8px 0"><input type="checkbox" data-cc="${i}" ${on?'checked':''}><span><b>${x[0]}</b><br><span class="sub">${x[1]}</span></span></label>`}).join('')}</div>`).join('')+`<button class="go sec" id="cc_reset">Clear ticks for this period / टिक हटाएँ</button>`;
+ $('cc_pb').style.width=(dn/CC_N*100)+'%';$('cc_pt').textContent=`${dn} of ${CC_N} steps done / ${CC_N} में से ${dn} पूरे`+(dn===CC_N?' 🎉':'');
+ const pre='cc_'+$('cc_d').value+'_',g={};
+ TICKS.forEach(id=>{if(id.startsWith(pre)){const a=id.split('_');const key=a[2]+'|'+a[3]+'|'+a[4];g[key]=(g[key]||0)+1}});
+ const rows=Object.entries(g).sort();
+ $('cc_sum').innerHTML=rows.length?rows.map(([key,n])=>{const[c,pp]=key.split('|');return `${cl(c)} · Period ${pp.slice(1)}: <b>${n}/${CC_N}</b>`}).join('<br>'):'None yet / अभी कोई नहीं';
+}
+
+/* ================= TRANSPORTATION ================= */
+function allVehicles(){
+ const mapV={...VEH};
+ if(!Object.keys(mapV).length){DEF_VEHICLES.forEach(v=>{mapV[v.id]=v})}
+ return Object.values(mapV).sort((a,b)=>(a.ord||99)-(b.ord||99));
+}
+function vTr(){
+ const hin=`<div class="priv">Hindi is filled automatically while you type the English name. Please check the spelling and correct it if needed (you can type Hindi directly). / अंग्रेज़ी लिखते ही हिंदी अपने-आप भर जाती है। वर्तनी जाँच लें; ज़रूरत हो तो हिंदी सीधे लिखकर ठीक करें।</div>`;
+ M(`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><b>🚌 School Transportation / स्कूल वाहन</b><div class="sub">Vehicle, driver and villages are shown in Hindi for drivers. / वाहन, ड्राइवर और गाँव हिंदी में दिखते हैं।</div></div>${isAdmin()?'<button class="chip" id="tr_init">Load 5 Default Vehicles</button>':''}</div>
+  ${isAdmin()?`${hin}<div class="row" style="margin-top:8px"><div><label>Vehicle Name</label><input id="tr_nm" data-pair="n:nm" data-role="en"></div><div><label>वाहन का नाम</label><input id="tr_nh" data-pair="n:nm" data-role="hi"></div></div>
+  <div class="row"><div><label>Vehicle No. / गाड़ी नंबर</label><input id="tr_no" placeholder="MP04..."></div></div>
+  <div class="row"><div><label>Driver Name</label><input id="tr_dr" data-pair="n:dr" data-role="en"></div><div><label>ड्राइवर का नाम</label><input id="tr_dh" data-pair="n:dr" data-role="hi"></div></div>
+  <div class="row"><div><label>Villages (comma-separated)</label><input id="tr_vl" data-pair="n:vl" data-role="en" placeholder="Pithanpur, Chargaon, Utiyan"></div><div><label>रूट के गाँव</label><input id="tr_vh" data-pair="n:vl" data-role="hi"></div></div>
+  <button class="go" id="tr_add">Add Vehicle / वाहन जोड़ें</button>`:''}
+ </div><div id="tr_list"></div>`);
+ $('tr_list').addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)e.target.open?trOpen.add(k):trOpen.delete(k)},true);
+ if($('tr_init'))$('tr_init').onclick=()=>{DEF_VEHICLES.forEach(v=>save('vehicles',v.id,{...v,nameHi:toHi(v.name),by:me.name,t:Date.now()}));toast('Default vehicles loaded ✓')};
+ if($('tr_add'))$('tr_add').onclick=()=>{const nm=$('tr_nm').value.trim();if(!nm)return toast('Enter vehicle name','err');const id='veh_'+Date.now();
+  save('vehicles',id,{name:nm,nameHi:$('tr_nh').value.trim(),vehNo:$('tr_no').value.trim(),driver:$('tr_dr').value.trim(),driverHi:$('tr_dh').value.trim(),villages:$('tr_vl').value.trim(),villagesHi:$('tr_vh').value.trim(),studentIds:[],ord:Date.now()%10000,by:me.name,t:Date.now()},'Vehicle added ✓');
+  ['tr_nm','tr_nh','tr_no','tr_dr','tr_dh','tr_vl','tr_vh'].forEach(i=>{$(i).value='';delete $(i).dataset.man})};
+}
+const trOpen=new Set();
+const vHn=v=>v.nameHi||toHi(v.name),vDh=v=>v.driverHi||toHi(v.driver),vVh=v=>v.villagesHi||toHi(v.villages);
+function rTr(){
+ if(!$('tr_list'))return;
+ const L=$('tr_list');if(L.contains(document.activeElement)&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+ const vs=allVehicles();
+ L.innerHTML=vs.map(v=>{
+  const sids=new Set(v.studentIds||[]),riders=ST.filter(s=>sids.has(s.id)),byVil={};riders.forEach(r=>{const k=r.village||'Unspecified';byVil[k]=(byVil[k]||0)+1});
+  const P=(f,k,val,lab)=>`<input data-pair="${v.id}:${k}" data-role="${f}" data-e="${k}${f==='hi'?'h':''}" data-v="${v.id}" value="${esc(val)}" ${f==='hi'&&val&&v[k==='nm'?'nameHi':k==='dr'?'driverHi':'villagesHi']?'data-man="1"':''}>`;
+  return `<div class="card">
+   <div class="meta"><b style="font-size:20px">🚌 ${esc(vHn(v))}</b><span class="badge">${riders.length} विद्यार्थी</span></div>
+   <div class="sub">${esc(v.name)} · ${esc(v.vehNo||'No. pending / नंबर बाकी')}</div>
+   <div style="margin-top:8px;font-size:18px">ड्राइवर: <b>${v.driver?esc(vDh(v)):'तय नहीं'}</b></div><div class="sub">Driver: ${esc(v.driver||'Unassigned')}</div>
+   <div style="margin-top:6px;font-size:17px">रूट के गाँव: <b>${v.villages?esc(vVh(v)):'तय नहीं'}</b></div><div class="sub">${esc(v.villages||'Not set')}</div>
+   <div class="sub" style="margin-top:4px">गाँव-वार विद्यार्थी / Village breakdown: ${Object.keys(byVil).length?Object.entries(byVil).map(([k,n])=>`${esc(toHi(k))} (${n})`).join(', '):'None assigned yet'}</div>
+   <details data-k="${v.id}" ${trOpen.has(v.id)?'open':''} style="margin-top:8px"><summary style="min-height:38px;font-size:13.5px">Students (${riders.length})${isAdmin()?' & Edit':''} / विद्यार्थी${isAdmin()?' और बदलाव':''}</summary>
+    <div style="padding:6px 0">
+     ${isAdmin()?`<div class="row"><div><label>Vehicle Name</label>${P('en','nm',v.name)}</div><div><label>वाहन का नाम</label>${P('hi','nm',vHn(v))}</div></div>
+     <label>Vehicle No. / गाड़ी नंबर</label><input data-eno="${v.id}" value="${esc(v.vehNo||'')}">
+     <div class="row"><div><label>Driver Name</label>${P('en','dr',v.driver||'')}</div><div><label>ड्राइवर का नाम</label>${P('hi','dr',v.driver?vDh(v):'')}</div></div>
+     <div class="row"><div><label>Villages</label>${P('en','vl',v.villages||'')}</div><div><label>रूट के गाँव</label>${P('hi','vl',v.villages?vVh(v):'')}</div></div>
+     <label>Assign student / विद्यार्थी जोड़ें</label><select data-asel="${v.id}"><option value="">+ Select student to add...</option>${ST.map(s=>`<option value="${s.id}">${esc(dnm(s))} — ${cl(s.cls)}</option>`).join('')}</select>`:''}
+     <div style="margin-top:8px">${riders.map(r=>`<div class="ck"><span>${esc(dnm(r))} · <span class="sub">${cl(r.cls)}</span></span>${isAdmin()?`<button class="chip" style="margin-left:auto;min-height:28px" data-rstud="${v.id}|${r.id}">Remove</button>`:''}</div>`).join('')||'<div class="sub">No students assigned. / कोई विद्यार्थी नहीं।</div>'}</div>
+     ${isAdmin()?`<div class="row"><button class="go" data-vsave="${v.id}">Save / सेव</button><button class="go sec" style="color:var(--bad)" data-vdel="${v.id}">Delete / हटाएँ</button></div>`:''}
+    </div></details></div>`}).join('');
+ L.onchange=e=>{const vid=e.target.dataset.asel,sid=e.target.value;
+  if(vid&&sid){const v=vs.find(x=>x.id===vid);save('vehicles',vid,{...v,studentIds:Array.from(new Set([...(v.studentIds||[]),sid])),t:Date.now()},'Student added to vehicle ✓')}};
+ L.onclick=e=>{const d=e.target.dataset;
+  if(d.rstud){const[vid,sid]=d.rstud.split('|'),v=vs.find(x=>x.id===vid);save('vehicles',vid,{...v,studentIds:(v.studentIds||[]).filter(x=>x!==sid),t:Date.now()},'Removed from vehicle ✓')}
+  if(d.vsave){const id=d.vsave,v=vs.find(x=>x.id===id),g=k=>document.querySelector(`[data-v="${id}"][data-e="${k}"]`).value.trim();
+   if(!g('nm'))return toast('Enter vehicle name','err');
+   save('vehicles',id,{...v,name:g('nm'),nameHi:g('nmh'),vehNo:document.querySelector(`[data-eno="${id}"]`).value.trim(),driver:g('dr'),driverHi:g('drh'),villages:g('vl'),villagesHi:g('vlh'),t:Date.now()},'Vehicle updated ✓')}
+  if(d.vdel&&confirm('Delete this vehicle? / इस वाहन को हटाएँ?'))del('vehicles',d.vdel)};
+}
+
+/* ================= STUDENT LEADERS (designations can be added / removed by admin) ================= */
+const DEF_LD_ROLES=['House Captain','Vice Captain','House Representative','Class Monitor','Vice Monitor','Vehicle Incharge','Village Captain'];
+const LD_HI={'House Captain':'हाउस कैप्टन','Vice Captain':'उप-कैप्टन','House Representative':'हाउस प्रतिनिधि','Class Monitor':'कक्षा मॉनिटर','Vice Monitor':'उप-मॉनिटर','Vehicle Incharge':'वाहन प्रभारी','Village Captain':'गाँव कैप्टन'};
+const ldRoles=()=>LEAD._roles&&Array.isArray(LEAD._roles.items)?LEAD._roles.items:DEF_LD_ROLES;
+const ldLabel=r=>LD_HI[r]?`${r} / ${LD_HI[r]}`:r;
+const ldOpts=(list,sel)=>list.map(r=>`<option value="${esc(r)}" ${r===sel?'selected':''}>${esc(ldLabel(r))}</option>`).join('');
+function vLd(){
+ M(`<div class="card"><b>🎖️ Student Leaders / छात्र नेतृत्व</b><div class="sub">House Captains, Class Monitors and other student leaders, with performance notes. / हाउस कैप्टन, कक्षा मॉनिटर और अन्य छात्र नेता।</div>
+  <div class="row">
+   <div><label>Designation / पद</label><select id="ld_role"></select></div>
+   <div><label>Student Name / नाम</label><input id="ld_nm" list="ld_dl" placeholder="Select or type name"><datalist id="ld_dl"></datalist></div>
+   <div><label>Class / कक्षा</label><select id="ld_cls">${CL.map(c=>`<option value="${c}">${cl(c)}</option>`).join('')}</select></div>
+  </div>
+  <div class="row">
+   <div><label>House / Class / Vehicle / Village</label><input id="ld_scp" placeholder="e.g., Wisdom / Class 6 / Tata Bus / Pithanpur"></div>
+   <div><label>Performance (1–5)</label><select id="ld_rt"><option value="5">5 – Excellent</option><option value="4">4 – Good</option><option value="3">3 – Average</option><option value="2">2 – Needs Guidance</option><option value="1">1 – Poor</option></select></div>
+  </div>
+  <label>Observation / Note</label><input id="ld_nt" placeholder="e.g., Punctual, helps junior students, clean uniform">
+  <button class="go" id="ld_save">Save Leader / सेव करें</button>
+  ${isAdmin()?`<details style="margin-top:10px"><summary style="min-height:40px;font-size:13.5px">⚙️ Add / remove designations / पद जोड़ें या हटाएँ</summary><div style="padding:8px 0"><label>One designation per line (English or "English / हिंदी"). Delete a line to remove it. / हर पंक्ति में एक पद; हटाने के लिए पंक्ति मिटाएँ।</label><textarea id="ld_rbox" rows="7"></textarea><div class="row"><button class="go" id="ld_rsave">Save list / सूची सेव करें</button><button class="go sec" id="ld_rreset">Default list</button></div><div class="sub">Old records of a removed designation stay in the list. / हटाए गए पद के पुराने रिकॉर्ड बने रहते हैं।</div></div></details>`:''}
+ </div><div class="card"><label>Filter by Designation / पद से छाँटें</label><select id="ld_flt"></select></div><div id="ld_list"></div>`);
+ const fillDl=()=>{$('ld_dl').innerHTML=stu($('ld_cls').value).map(s=>`<option value="${esc(dnm(s))}">`).join('')};
+ $('ld_cls').onchange=fillDl;fillDl();
+ $('ld_flt').onchange=rLd;
+ $('ld_save').onclick=()=>{
+  const name=$('ld_nm').value.trim();if(!name)return toast('Enter student name','err');
+  save('leadership','ld_'+Date.now(),{role:$('ld_role').value,name,cls:$('ld_cls').value,scope:$('ld_scp').value.trim(),rating:+$('ld_rt').value,note:$('ld_nt').value.trim(),by:me.name,email:me.email,t:Date.now()},'Leader record saved ✓');
+  $('ld_nm').value=$('ld_scp').value=$('ld_nt').value='';
+ };
+ if($('ld_rsave')){
+  $('ld_rbox').value=ldRoles().join('\n');
+  $('ld_rsave').onclick=()=>{const items=[...new Set($('ld_rbox').value.split('\n').map(s=>s.trim()).filter(Boolean))];if(!items.length)return toast('Keep at least one designation','err');save('leadership','_roles',{items,by:me.name,t:Date.now()},'Designations saved ✓')};
+  $('ld_rreset').onclick=()=>{if(confirm('Restore default designations?')){save('leadership','_roles',{items:DEF_LD_ROLES,by:me.name,t:Date.now()},'Default list restored ✓');$('ld_rbox').value=DEF_LD_ROLES.join('\n')}};
+ }
+}
+function rLd(){
+ if(!$('ld_list'))return;
+ const recs=Object.values(LEAD).filter(x=>x.id!=='_roles'),roles=ldRoles(),all=[...new Set([...roles,...recs.map(x=>x.role).filter(Boolean)])];
+ const rs=$('ld_role'),fs=$('ld_flt'),cur=rs.value,cf=fs.value;
+ const h1=ldOpts(roles,cur),h2=`<option value="">All / सभी</option>`+ldOpts(all,cf);
+ if(rs.dataset.h!==h1){rs.innerHTML=h1;rs.dataset.h=h1;if(roles.includes(cur))rs.value=cur}
+ if(fs.dataset.h!==h2){fs.innerHTML=h2;fs.dataset.h=h2;fs.value=all.includes(cf)?cf:''}
+ const flt=fs.value;
+ if($('ld_dl')&&!$('ld_dl').children.length)$('ld_dl').innerHTML=stu($('ld_cls').value).map(s=>`<option value="${esc(dnm(s))}">`).join('');
+ const items=recs.filter(x=>!flt||x.role===flt).sort((a,b)=>(b.rating||0)-(a.rating||0));
+ $('ld_list').innerHTML=items.map(x=>`<div class="item">
+  <div class="meta"><b>${esc(ldLabel(x.role))}</b><span class="badge">⭐ ${x.rating||0}/5</span></div>
+  <div style="margin-top:4px"><b>${esc(x.name)}</b> · ${cl(x.cls)}${x.scope?` · <span class="sub">${esc(x.scope)}</span>`:''}</div>
+  ${x.note?`<div class="sub" style="margin-top:4px">${esc(x.note)}</div>`:''}
+  <div class="meta" style="margin-top:6px"><span>By ${esc(x.by||'')}</span>${isAdmin()?`<button class="chip" style="min-height:28px;color:var(--bad)" data-lddel="${x.id}">Delete</button>`:''}</div>
+ </div>`).join('')||'<div class="card sub">No leaders yet. / अभी कोई नहीं।</div>';
+ $('ld_list').onclick=e=>{const id=e.target.dataset.lddel;if(id&&confirm('Remove leader record? / रिकॉर्ड हटाएँ?'))del('leadership',id)};
+}
+
+/* ================= SATURDAY WEEKLY TESTS & SYLLABUS COVERAGE ================= */
+function vTst(){
+ M(`<div class="card"><b>Saturday Weekly Test & Syllabus Tracker</b><div class="sub">Record first-half Saturday tests, chapters covered, remaining syllabus, and student marks.</div>
+  <div class="row">
+   <div><label>Test Date (Saturday)</label><input type="date" id="ts_d" value="${today()}"></div>
+   <div><label>Class</label><select id="ts_c">${CL.map(c=>`<option value="${c}">${cl(c)}</option>`).join('')}</select></div>
+   <div><label>Subject</label><input id="ts_sub" placeholder="e.g., Maths, Science, English"></div>
+  </div>
+  <div class="row">
+   <div><label>Chapters Tested</label><input id="ts_cov" placeholder="e.g., Ch 1, Ch 2"></div>
+   <div><label>Remaining Subjects / Chapters</label><input id="ts_rem" placeholder="e.g., Hindi Ch 3; SST Ch 2"></div>
+   <div><label>Max Marks</label><input type="number" id="ts_max" value="20" min="1"></div>
+  </div>
+  <div id="ts_scores" style="margin-top:8px"></div>
+  <button class="go" id="ts_save">Save Test Record</button>
+ </div><div id="ts_list"></div>`);
+ const renderStuScores=()=>{
+  const c=$('ts_c').value,list=stu(c);
+  $('ts_scores').innerHTML='<label>Student Marks (leave blank if absent/not scored)</label>'+list.map(s=>`<div class="ck"><span>${esc(dnm(s))}</span><input type="number" step="0.5" min="0" data-tmark="${s.id}" style="width:95px;min-height:36px;margin-left:auto" placeholder="Marks"></div>`).join('');
+ };
+ $('ts_c').onchange=renderStuScores;renderStuScores();
+ $('ts_save').onclick=()=>{
+  const sub=$('ts_sub').value.trim();if(!sub)return toast('Enter subject','err');
+  const marks={};document.querySelectorAll('[data-tmark]').forEach(i=>{if(i.value!=='')marks[i.dataset.tmark]=+i.value});
+  const id='tst_'+Date.now();
+  save('tests',id,{date:$('ts_d').value,cls:$('ts_c').value,subject:sub,chaptersTested:$('ts_cov').value.trim(),remaining:$('ts_rem').value.trim(),maxMarks:+( $('ts_max').value||20),marks,by:me.name,email:me.email,t:Date.now()},'Saturday test saved ✓');
+  $('ts_sub').value=$('ts_cov').value=$('ts_rem').value='';
+ };
+}
+function rTst(){
+ if(!$('ts_list'))return;
+ const list=Object.values(TESTS).sort((a,b)=>b.date.localeCompare(a.date));
+ $('ts_list').innerHTML=list.map(x=>{
+  const vals=Object.values(x.marks||{});
+  const avg=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1):'–';
+  const names=Object.entries(x.marks||{}).map(([sid,m])=>{const st0=ST.find(s=>s.id===sid);return `${esc(st0?st0.name:sid)}: <b>${m}</b>/${x.maxMarks||20}`});
+  return `<div class="item">
+   <div class="meta"><b>${fmt(x.date)} · ${cl(x.cls)} · ${esc(x.subject)}</b><span class="badge">Avg ${avg}/${x.maxMarks||20}</span></div>
+   <div class="sub" style="margin-top:4px">Tested: <b>${esc(x.chaptersTested||'—')}</b> · Remaining: <b>${esc(x.remaining||'—')}</b></div>
+   <div class="sub" style="margin-top:4px">${names.join(' · ')||'No student scores entered'}</div>
+   <div class="meta" style="margin-top:6px"><span>By ${esc(x.by||'')}</span>${isAdmin()?`<button class="chip" style="min-height:28px;color:var(--bad)" data-tdel="${x.id}">Delete</button>`:''}</div>
+  </div>`;
+ }).join('')||'<div class="card sub">No tests recorded yet.</div>';
+ $('ts_list').onclick=e=>{const id=e.target.dataset.tdel;if(id&&confirm('Delete test record?'))del('tests',id)};
+}
+
+/* ================= SPORTS PERFORMANCE ================= */
+function vSp(){
+ M(`<div class="card"><b>Sports Performance & Competitions</b>
+  <div class="row">
+   <div><label>Date</label><input type="date" id="sp_d" value="${today()}"></div>
+   <div><label>Category</label><select id="sp_cat"><option>Athletics / Track</option><option>Team Game (Kho-Kho/Kabaddi/Cricket)</option><option>Indoor / Skill</option><option>House Competition</option></select></div>
+   <div><label>Event / Sport Name</label><input id="sp_ev" placeholder="e.g., 100m Sprint, Kho-Kho"></div>
+  </div>
+  <div class="row">
+   <div><label>House (if house point)</label><select id="sp_hs"><option value="">—</option><option value="wisdom">Wisdom House</option><option value="courage">Courage House</option></select></div>
+   <div><label>Points (for House Comp)</label><input type="number" id="sp_pt" value="0"></div>
+   <div><label>Class</label><select id="sp_cl"><option value="">All / Multi</option>${CL.map(c=>`<option value="${c}">${cl(c)}</option>`).join('')}</select></div>
+  </div>
+  <label>Top Performers / Students & Results</label><input id="sp_res" placeholder="e.g., 1st: Name (Class 7), 2nd: Name (Class 6)">
+  <button class="go" id="sp_save">Save Sports Record</button>
+ </div><div id="sp_list"></div>`);
+ $('sp_save').onclick=()=>{
+  const ev=$('sp_ev').value.trim();if(!ev)return toast('Enter event/sport name','err');
+  const id='sp_'+Date.now();
+  save('sports',id,{date:$('sp_d').value,cat:$('sp_cat').value,event:ev,house:$('sp_hs').value,points:+($('sp_pt').value||0),cls:$('sp_cl').value,result:$('sp_res').value.trim(),by:me.name,email:me.email,t:Date.now()},'Sports record saved ✓');
+  $('sp_ev').value=$('sp_res').value='';$('sp_pt').value='0';
+ };
+}
+function rSp(){
+ if(!$('sp_list'))return;
+ const list=Object.values(SPORTS).sort((a,b)=>b.date.localeCompare(a.date));
+ $('sp_list').innerHTML=list.map(x=>`<div class="item">
+  <div class="meta"><b>${fmt(x.date)} · ${esc(x.event)}</b><span class="badge">${esc(x.cat)}${x.points?` (+${x.points} pts)`:''}</span></div>
+  <div style="margin-top:4px">${esc(x.result||'Recorded')}${x.house?` · <span class="badge ${x.house}">${houseLabel(x.house)}</span>`:''}${x.cls?` · <span class="sub">${cl(x.cls)}</span>`:''}</div>
+  <div class="meta" style="margin-top:6px"><span>By ${esc(x.by||'')}</span>${isAdmin()?`<button class="chip" style="min-height:28px;color:var(--bad)" data-spdel="${x.id}">Delete</button>`:''}</div>
+ </div>`).join('')||'<div class="card sub">No sports records yet.</div>';
+ $('sp_list').onclick=e=>{const id=e.target.dataset.spdel;if(id&&confirm('Delete sports record?'))del('sports',id)};
+}
+
+/* ================= MP BOARD LITERACY ASSESSMENT (NURSERY–CLASS 8) ================= */
+function litParams(){
+ const custom=LIT._params&&Array.isArray(LIT._params.items)&&LIT._params.items.length?LIT._params.items:DEF_LIT_PARAMS;
+ return custom;
+}
+function vLit(){
+ const params=litParams();
+ M(`<div class="card"><b>Students’ Literacy Assessment (Nursery–Class 8 · MP Board)</b>
+  <div class="row"><div><label>Class</label><select id="lt_c">${CL.map(c=>`<option value="${c}">${cl(c)}</option>`).join('')}</select></div><div><label>Assessment Date</label><input type="date" id="lt_d" value="${today()}"></div></div>
+  ${isAdmin()?`<details style="margin-top:8px"><summary style="min-height:38px;font-size:13.5px">⚙️ Edit Literacy Assessment Parameters</summary><div style="padding:8px 0"><label>Parameters (one per line)</label><textarea id="lt_pbox" rows="6">${params.map(esc).join('\n')}</textarea><button class="go sec" id="lt_psave">Save Parameters</button></div></details>`:''}
+  <div id="lt_form" style="margin-top:8px"></div>
+ </div><div class="card" id="lt_sum"></div>`);
+ if($('lt_psave'))$('lt_psave').onclick=()=>{const items=$('lt_pbox').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!items.length)return toast('Add at least one parameter','err');save('literacy','_params',{items,by:me.name,t:Date.now()},'Parameters updated ✓')};
+ $('lt_c').onchange=rLit;
+}
+function rLit(){
+ if(!$('lt_form'))return;
+ const c=$('lt_c').value,params=litParams(),list=stu(c);
+ $('lt_form').innerHTML=`<label>Select Student to Assess / Update</label><select id="lt_s">${list.map(s=>`<option value="${s.id}">${esc(dnm(s))}</option>`).join('')}</select><div id="lt_pgrid" style="margin-top:8px"></div><button class="go" id="lt_save">Save Literacy Assessment</button>`;
+ const loadStu=()=>{
+  const sid=$('lt_s').value,ex=LIT[c+'_'+sid]||{};
+  $('lt_pgrid').innerHTML=params.map((p,i)=>{const v=(ex.scores&&ex.scores[i])||'';return `<label>${i+1}. ${esc(p)}</label><select data-lp="${i}"><option value="" ${!v?'selected':''}>— Select Level —</option><option value="Beginner" ${v==='Beginner'?'selected':''}>Beginner / प्रारंभिक</option><option value="Developing" ${v==='Developing'?'selected':''}>Developing / विकासशील</option><option value="Proficient" ${v==='Proficient'?'selected':''}>Proficient / दक्ष</option></select>`}).join('');
+ };
+ $('lt_s').onchange=loadStu;loadStu();
+ $('lt_save').onclick=()=>{
+  const sid=$('lt_s').value;if(!sid)return;
+  const scores={};document.querySelectorAll('[data-lp]').forEach(sel=>{if(sel.value)scores[sel.dataset.lp]=sel.value});
+  save('literacy',c+'_'+sid,{cls:c,sid,sname:(ST.find(x=>x.id===sid)||{}).name||sid,date:$('lt_d').value,scores,by:me.name,email:me.email,t:Date.now()},'Literacy assessment saved ✓');
+ };
+ const rowsC=Object.values(LIT).filter(x=>x.id!=='_params'&&x.cls===c);
+ $('lt_sum').innerHTML=`<b>${cl(c)} Literacy Records (${rowsC.length}/${list.length} assessed)</b>`+rowsC.map(r=>{
+  const pairs=params.map((p,i)=>r.scores&&r.scores[i]?`${esc(p)}: <b>${esc(r.scores[i])}</b>`:null).filter(Boolean);
+  return `<div class="item"><div class="meta"><b>${esc(r.sname)}</b><span>${r.date||''}</span></div><div class="sub" style="margin-top:4px">${pairs.join(' · ')||'No levels selected'}</div></div>`;
+ }).join('');
+}
+
+/* ================= UPDATES ================= */
+const UT={notice:'📢 Notice / सूचना',homework:'📚 Homework / गृहकार्य',activity:'🎉 Activity / गतिविधि',test:'📝 Test / परीक्षा'};
+function vUpd(){M(`<div class="card"><div class="row"><div><label>Type / प्रकार</label><select id="ut">${Object.keys(UT).map(k=>`<option value="${k}">${UT[k]}</option>`).join('')}</select></div><div><label>Class / कक्षा</label><select id="uc"><option>All</option>${CL.map(c=>`<option value="${c}">${cl(c)}</option>`).join('')}</select></div></div><label>Details / विवरण</label><textarea id="ux" rows="3"></textarea><button class="go" id="us">Save / सेव करें</button></div><div class="card"><input id="uq" placeholder="Search / खोजें"></div><div id="ul"></div>`);
+ $('uq').oninput=rUpd;$('us').onclick=()=>{const t=$('ux').value.trim();if(!t)return toast('Write details first','err');const id='u'+Date.now()+Math.floor(Math.random()*999);save('updates',id,{type:$('ut').value,cls:$('uc').value,txt:t,by:me.name,email:me.email,t:Date.now()},'Saved ✓');$('ux').value=''};
+ $('ul').onclick=e=>{const id=e.target.dataset.d;if(id&&confirm('Delete? / हटाएँ?'))del('updates',id)}}
+function rUpd(){const q=$('uq').value.toLowerCase();$('ul').innerHTML=UPD.filter(x=>!q||(x.txt+x.by+x.cls).toLowerCase().includes(q)).map(x=>`<div class="item"><div class="meta"><span>${UT[x.type]||''} · ${esc(x.cls)}</span><span>${new Date(x.t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</span></div><div>${esc(x.txt)}</div><div class="meta"><span>— ${esc(x.by)}</span>${isAdmin()||x.email===me.email?`<button class="chip" style="min-height:30px;color:var(--bad)" data-d="${x.id}">Delete</button>`:''}</div></div>`).join('')||'<div class="sub">No updates / कोई अपडेट नहीं</div>'}
+
+/* ================= TIMETABLE ================= */
+function vTT(){M(`<div class="card"><b>Master Timetable / मास्टर समय सारणी</b><div class="sub">The Period 1 teacher is the Class Teacher shown in Attendance. ${isAdmin()?'':'Only the principal can edit.'}</div></div><div id="tl"></div>`);
+ $('tl').onclick=e=>{const c=e.target.dataset.sv;if(!c)return;const g=f=>document.querySelector(`[data-tt="${c}"][data-f="${f}"]`).value.trim();save('timetable',c,{teacher:g('teacher'),subject:g('subject'),time:g('time'),by:me.name,t:Date.now()},'Timetable saved ✓')}}
+function rTT(){if($('tl').contains(document.activeElement))return;$('tl').innerHTML=CL.map(c=>{const t=ct(c),ro=isAdmin()?'':'disabled';return `<div class="card"><b>${cl(c)}</b><label>Class Teacher (Period 1) / कक्षा अध्यापक</label><input data-tt="${c}" data-f="teacher" value="${esc(t.teacher)}" ${ro}><div class="row"><div><label>Subject / विषय</label><input data-tt="${c}" data-f="subject" value="${esc(t.subject)}" ${ro}></div><div><label>Timing / समय</label><input data-tt="${c}" data-f="time" value="${esc(t.time)}" placeholder="9:00-9:40" ${ro}></div></div>${isAdmin()?`<button class="go" data-sv="${c}">Save / सेव करें</button>`:''}</div>`}).join('')}
+
+/* ================= STUDENTS ================= */
+function vStu(){M(`<div class="card"><label>Class / कक्षा</label><select id="sc">${CL.map(c=>`<option value="${c}">${cl(c)}</option>`).join('')}</select>${isAdmin()?`<div class="row"><div><label>Name / नाम</label><input id="sn"></div><div><label>Village / गाँव</label><input id="sv"></div></div><button class="go" id="sa">Add student / विद्यार्थी जोड़ें</button>`:''}</div><div class="card" id="sl"></div>`);
+ $('sc').onchange=rStu;if($('sa'))$('sa').onclick=()=>{const n=$('sn').value.trim(),c=$('sc').value;if(!n)return toast('Enter a name','err');const id='s_'+Date.now();save('students',id,{name:n,village:$('sv').value.trim(),cls:c,active:true,ord:9000+Date.now()%100000},'Student added ✓');$('sn').value=$('sv').value=''};
+ $('sl').onclick=e=>{const id=e.target.dataset.rm;if(id&&confirm('Remove from class lists? Old records stay. / सूची से हटाएँ? पुराने रिकॉर्ड रहेंगे।')){const{id:_i,...rest}=ST.find(s=>s.id===id);save('students',id,{...rest,active:false})}}}
+function rStu(){const c=$('sc').value,S0=stu(c);$('sl').innerHTML=`<div class="sub">Total / कुल: <b>${S0.length}</b></div>`+S0.map((s,i)=>`<div class="ck">${avHtml(s)}<span style="flex:1">${i+1}. ${esc(dnm(s))}</span>${photoCtrl(s)}${isAdmin()?`<button class="chip" style="min-height:30px" data-rm="${s.id}">Remove</button>`:''}</div>`).join('')}
+
+
+/* ================= ADMIN STUDENT PHOTO MANAGER ================= */
+function vPho(){
+ if(!isAdmin()){M('<div class="card">Admin access only. / केवल प्रशासक के लिए।</div>');return}
+ M(`<div class="card"><b>📷 Student Photos Manager / विद्यार्थी फोटो प्रबंधन</b>
+  <div class="sub">Admin only: Click <b>📷 Photo</b> next to any student's name to upload or replace their photo. Photos are automatically cropped to a square and compressed (~8–15 KB each) so 300+ students load fast and stay well within Firestore limits.</div>
+  <div class="row" style="margin-top:8px">
+   <div><label>Class / कक्षा</label><select id="ph_c"><option value="ALL">All Classes / सभी कक्षाएँ</option>${CL.map(c=>`<option value="${c}">${cl(c)}</option>`).join('')}</select></div>
+   <div><label>Search Name / नाम खोजें</label><input id="ph_q" placeholder="Type student name..."></div>
+  </div>
+  <label class="ck"><input type="checkbox" id="ph_miss"> Show missing photos only / केवल बिना फोटो वाले विद्यार्थी</label>
+  <div class="stats" id="ph_stats" style="margin-top:8px"></div>
+ </div><div class="card" id="ph_list"></div>`);
+ $('ph_c').onchange=$('ph_q').oninput=$('ph_miss').onchange=rPho;
+}
+function rPho(){
+ if(!$('ph_list')||!isAdmin())return;
+ const c=$('ph_c').value,q=($('ph_q').value||'').trim().toLowerCase(),miss=$('ph_miss').checked;
+ const totalAll=ST.length,uploadedAll=ST.filter(s=>PHOTOS[s.id]&&PHOTOS[s.id].dataUrl).length;
+ const list=ST.filter(s=>(c==='ALL'||s.cls===c)&&(!q||dnm(s).toLowerCase().includes(q))&&(!miss||!(PHOTOS[s.id]&&PHOTOS[s.id].dataUrl)));
+ $('ph_stats').innerHTML=`<div class="stat"><b>${uploadedAll}/${totalAll}</b><span>Total Photos Uploaded / कुल फोटो</span></div><div class="stat"><b>${totalAll-uploadedAll}</b><span>Pending / बाकी</span></div><div class="stat"><b>${list.length}</b><span>Showing / सूची में</span></div>`;
+ $('ph_list').innerHTML=list.map((s,i)=>`<div class="ck" style="padding:8px 0">${avHtml(s,true)}<div style="flex:1;min-width:140px"><b>${i+1}. ${esc(dnm(s))}</b><div class="sub">${cl(s.cls)}</div></div><div style="display:flex;gap:6px;align-items:center">${photoCtrl(s)}</div></div>`).join('')||'<div class="sub">No students match this filter. / कोई विद्यार्थी नहीं मिला।</div>';
+}
+
+/* ================= ADMIN ================= */
+const DEF_PEOPLE_CATS=['Student','Parent','Driver','Other Staff'];
+const CAT_HI={'Student':'विद्यार्थी','Parent':'अभिभावक','Driver':'ड्राइवर','Other Staff':'अन्य स्टाफ'};
+const pCats=()=>PEOPLE._cats&&Array.isArray(PEOPLE._cats.items)?PEOPLE._cats.items:DEF_PEOPLE_CATS;
+const catLabel=c=>CAT_HI[c]?`${c} / ${CAT_HI[c]}`:c;
+let aEdit='',pEdit='';
+function vAdm(){aEdit='';pEdit='';
+ M(`<div class="card"><b>Teachers & Admin (Gmail access) / शिक्षक और प्रशासक</b><div class="sub">Only Gmail addresses listed here (plus ${SUPER_ADMIN}) can open the app. Use Edit to correct a wrong email and Delete to remove it. / गलत ईमेल को Edit से सुधारें या Delete से हटाएँ।</div>
+  <div class="priv" id="ge_note" hidden></div>
+  <div class="row"><div><label>Gmail</label><input id="ge" type="email" placeholder="teacher@gmail.com"></div><div><label>Name / नाम</label><input id="gn"></div></div>
+  <div class="row"><div><label>Role / भूमिका</label><select id="gr"><option value="teacher">Teacher / शिक्षक</option><option value="admin">Admin / प्रशासक</option></select></div><div></div></div>
+  <button class="go" id="ga">Add / Update</button><button class="go sec" id="gcancel" hidden>Cancel edit / रद्द करें</button><div id="gl" style="margin-top:10px"></div></div>
+
+ <div class="card"><b>👥 People directory / व्यक्ति सूची</b><div class="sub">Students, parents, drivers and other staff (peon, guard, cook…). Hindi name fills automatically; correct it if needed. / विद्यार्थी, अभिभावक, ड्राइवर और अन्य स्टाफ।</div>
+  <div class="priv" id="p_note" hidden></div>
+  <div class="row"><div><label>Category / वर्ग</label><select id="p_cat"></select></div><div><label>Class (students) / कक्षा</label><select id="p_cls"><option value="">—</option>${CL.map(c=>`<option value="${c}">${cl(c)}</option>`).join('')}</select></div></div>
+  <div class="row"><div><label>Name</label><input id="p_nm" data-pair="p:nm" data-role="en"></div><div><label>नाम (हिंदी)</label><input id="p_nh" data-pair="p:nm" data-role="hi"></div></div>
+  <div class="row"><div><label>Phone / फ़ोन</label><input id="p_ph" type="tel" inputmode="tel"></div><div><label>Role / Details — पद / विवरण</label><input id="p_rl" placeholder="Other Staff: Peon, Guard, Cook… · Parent: of whom"></div></div>
+  <button class="go" id="p_save">Add / जोड़ें</button><button class="go sec" id="p_cancel" hidden>Cancel edit / रद्द करें</button>
+  <div class="row" style="margin-top:10px"><div><label>Show / दिखाएँ</label><select id="p_flt"></select></div></div>
+  <div class="sub" id="p_cnt" style="margin-top:6px"></div><div id="pl"></div>
+  <details style="margin-top:10px"><summary style="min-height:40px;font-size:13.5px">⚙️ Add / remove categories / वर्ग जोड़ें या हटाएँ</summary><div style="padding:8px 0"><label>One category per line. Delete a line to remove it. / हर पंक्ति में एक वर्ग।</label><textarea id="p_cbox" rows="5"></textarea><div class="row"><button class="go" id="p_csave">Save list / सेव</button><button class="go sec" id="p_creset">Default list</button></div></div></details></div>
+
+ <div class="card"><b>First-time data setup / पहली बार डेटा सेटअप</b><div class="sub">Loads the 259 students (with villages) and the class teachers. Works only while the Students list is empty, so existing data is never overwritten.</div><button class="go" id="seed">Import students & timetable</button></div>`);
+ $('p_cbox').value=pCats().join('\n');
+ const stopEdit=()=>{aEdit='';$('ge').value=$('gn').value='';$('gr').value='teacher';$('ga').textContent='Add / Update';$('gcancel').hidden=true;$('ge_note').hidden=true};
+ $('gcancel').onclick=stopEdit;
+ $('ga').onclick=()=>{const e=$('ge').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(e))return toast('Enter a valid Gmail','err');
+  const old=aEdit?USERS.find(y=>y.id===aEdit):null;
+  save('users',e,{name:$('gn').value.trim()||e,role:$('gr').value,active:old?old.active!==false:true,t:Date.now()},'Saved ✓');
+  if(aEdit&&aEdit!==e)del('users',aEdit);stopEdit()};
+ $('gl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,id=d.u||d.ue||d.ud;const x=USERS.find(y=>y.id===id);if(!x)return;
+  if(d.u){const{id:_i,...rest}=x;save('users',id,{...rest,active:!(x.active!==false)},'Updated ✓')}
+  else if(d.ue){aEdit=id;$('ge').value=id;$('gn').value=x.name||'';$('gr').value=x.role||'teacher';$('ga').textContent='Save changes / बदलाव सेव करें';$('gcancel').hidden=false;$('ge_note').hidden=false;$('ge_note').textContent='Editing / बदल रहे हैं: '+id;$('ge').scrollIntoView({behavior:'smooth',block:'center'})}
+  else if(d.ud){if(id===me.email)return toast('You cannot delete your own access / अपना एक्सेस नहीं हटा सकते','err');
+   if(confirm('Delete '+id+' permanently? That person will no longer be able to open the app. / '+id+' को हमेशा के लिए हटाएँ?')){del('users',id);if(aEdit===id)stopEdit()}}};
+ const stopP=()=>{pEdit='';['p_nm','p_nh','p_ph','p_rl'].forEach(i=>{$(i).value='';delete $(i).dataset.man});$('p_cls').value='';$('p_save').textContent='Add / जोड़ें';$('p_cancel').hidden=true;$('p_note').hidden=true};
+ $('p_cancel').onclick=stopP;
+ $('p_save').onclick=()=>{const nm=$('p_nm').value.trim();if(!nm)return toast('Enter a name','err');
+  const id=pEdit||'p_'+Date.now();
+  save('people',id,{cat:$('p_cat').value,cls:$('p_cls').value,name:nm,nameHi:$('p_nh').value.trim(),phone:$('p_ph').value.trim(),role:$('p_rl').value.trim(),by:me.name,t:Date.now()},pEdit?'Updated ✓':'Added ✓');stopP()};
+ $('pl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,id=d.pe||d.pd,x=PEOPLE[id];if(!x)return;
+  if(d.pe){pEdit=id;$('p_cat').value=x.cat;$('p_cls').value=x.cls||'';$('p_nm').value=x.name||'';$('p_nh').value=x.nameHi||toHi(x.name);if(x.nameHi)$('p_nh').dataset.man='1';$('p_ph').value=x.phone||'';$('p_rl').value=x.role||'';$('p_save').textContent='Save changes / बदलाव सेव करें';$('p_cancel').hidden=false;$('p_note').hidden=false;$('p_note').textContent='Editing / बदल रहे हैं: '+x.name;$('p_nm').scrollIntoView({behavior:'smooth',block:'center'})}
+  else if(d.pd&&confirm('Delete '+x.name+'? / '+x.name+' को हटाएँ?')){del('people',id);if(pEdit===id)stopP()}};
+ $('p_flt').onchange=rAdm;
+ $('p_csave').onclick=()=>{const items=[...new Set($('p_cbox').value.split('\n').map(s=>s.trim()).filter(Boolean))];if(!items.length)return toast('Keep at least one category','err');save('people','_cats',{items,by:me.name,t:Date.now()},'Categories saved ✓')};
+ $('p_creset').onclick=()=>{if(confirm('Restore default categories?')){save('people','_cats',{items:DEF_PEOPLE_CATS,by:me.name,t:Date.now()},'Default list restored ✓');$('p_cbox').value=DEF_PEOPLE_CATS.join('\n')}};
+ $('seed').onclick=async()=>{if(ST.length||!confirm('Import now?'))return toast(ST.length?'Students already exist — nothing imported':'Cancelled','err');
+  let n=0,b=writeBatch(db);CL.forEach(c=>S[c].forEach((nm,i)=>{b.set(doc(db,'students','s_'+c+'_'+i),{name:nm.replace(/\s*\(.*\)$/,''),village:(VN[VS[c][i]]||''),cls:c,active:true,ord:CL.indexOf(c)*1000+i});n++}));
+  CL.forEach(c=>b.set(doc(db,'timetable',c),{teacher:TDEF[c],subject:'',time:'',by:'import',t:Date.now()}));
+  try{await b.commit();toast(n+' students imported ✓')}catch(e){toast(EM[e.code]||e.message,'err')}}}
+function rAdm(){if(!$('gl'))return;
+ const RL={teacher:'Teacher / शिक्षक',admin:'Admin / प्रशासक'};
+ $('gl').innerHTML=USERS.map(u=>`<div class="ck" style="flex-wrap:wrap"><span style="flex:1;min-width:180px">${esc(u.name||'')} · ${esc(u.id)} · ${RL[u.role]||esc(u.role)}${u.active===false?' <span class="badge bad">off</span>':''}</span><button class="chip" style="min-height:32px" data-ue="${esc(u.id)}">Edit</button><button class="chip" style="min-height:32px" data-u="${esc(u.id)}">${u.active===false?'Enable':'Disable'}</button><button class="chip" style="min-height:32px;color:var(--bad)" data-ud="${esc(u.id)}">Delete</button></div>`).join('')||'<div class="sub">No staff added yet. / अभी कोई नहीं।</div>';
+ const cats=pCats(),recs=Object.values(PEOPLE).filter(x=>x.id!=='_cats'),all=[...new Set([...cats,...recs.map(x=>x.cat).filter(Boolean)])];
+ const cs=$('p_cat'),fs=$('p_flt'),cc=cs.value,cf=fs.value,h1=cats.map(c=>`<option value="${esc(c)}">${esc(catLabel(c))}</option>`).join(''),h2='<option value="">All / सभी</option>'+all.map(c=>`<option value="${esc(c)}">${esc(catLabel(c))}</option>`).join('');
+ if(cs.dataset.h!==h1){cs.innerHTML=h1;cs.dataset.h=h1;if(cats.includes(cc))cs.value=cc}
+ if(fs.dataset.h!==h2){fs.innerHTML=h2;fs.dataset.h=h2;fs.value=all.includes(cf)?cf:''}
+ const f=fs.value,cnt={};recs.forEach(x=>cnt[x.cat]=(cnt[x.cat]||0)+1);
+ $('p_cnt').textContent=all.map(c=>`${CAT_HI[c]||c}: ${cnt[c]||0}`).join(' · ');
+ const list=recs.filter(x=>!f||x.cat===f).sort((a,b)=>(a.cat||'').localeCompare(b.cat||'')||(a.name||'').localeCompare(b.name||''));
+ $('pl').innerHTML=list.map(x=>{const hn=x.nameHi||toHi(x.name);return `<div class="item"><div class="meta"><span class="badge">${esc(catLabel(x.cat))}</span><span>${x.cls?cl(x.cls):''}</span></div>
+  <div style="margin-top:4px;font-size:${x.cat==='Driver'?'18':'15'}px"><b>${esc(hn)}</b> <span class="sub">${esc(x.name)}</span></div>
+  ${x.role?`<div class="sub">${esc(x.role)}</div>`:''}${x.phone?`<div><a href="tel:${esc(x.phone)}">📞 ${esc(x.phone)}</a></div>`:''}
+  <div class="row" style="margin-top:6px"><button class="chip" style="min-height:30px" data-pe="${x.id}">Edit</button><button class="chip" style="min-height:30px;color:var(--bad)" data-pd="${x.id}">Delete</button></div></div>`}).join('')||'<div class="sub">No people added yet. / अभी कोई नहीं।</div>'}
+</script></body></html>
